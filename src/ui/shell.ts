@@ -20,6 +20,7 @@ import { assetUrl } from './assets.ts';
 import { createCardViewer } from './card/viewer.ts';
 import { attachSwipeController } from './gesture.ts';
 import { coinSvg, ensureSvgDefs, esc, fanSvg, iconSvg } from './icons.ts';
+import { registerServiceWorker } from './pwa.ts';
 import { renderAlbumDirectory, renderAlbumView } from './views/album.ts';
 import { renderLinksView } from './views/links.ts';
 import {
@@ -107,6 +108,15 @@ export function mountApp(root: HTMLElement): void {
       noticeEl.hidden = true;
     }, 3000);
   };
+
+  const swController = registerServiceWorker({
+    onOfflineReady: () => {
+      showToast('离线资源已就绪');
+    },
+    onUpdateAvailable: () => {
+      showToast('有新版本可更新，可在菜单中刷新');
+    },
+  });
 
   const getActiveTheme = (): ThemeManifest | undefined => {
     if (themes.length === 0) return undefined;
@@ -425,6 +435,9 @@ export function mountApp(root: HTMLElement): void {
           render(false);
           return;
         }
+        const updateBtn = swController.hasPendingUpdate()
+          ? '<button type="button" data-act="update-app">更新至最新版本</button>'
+          : '';
         const sampleBtn =
           space === 'demo'
             ? '<button type="button" data-act="sample">唐小满 · 三种工艺对照</button>'
@@ -432,6 +445,7 @@ export function mountApp(root: HTMLElement): void {
         openModal(
           '江湖小记',
           `<div class="options">
+            ${updateBtn}
             ${sampleBtn}
             <button type="button" data-act="bank">钱袋</button>
             <button type="button" data-act="rules">开包规则</button>
@@ -442,6 +456,10 @@ export function mountApp(root: HTMLElement): void {
         );
         return;
       }
+      case 'update-app':
+        modal.close();
+        swController.applyUpdate();
+        return;
       case 'close':
         modal.close();
         return;
