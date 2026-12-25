@@ -30,24 +30,37 @@ function spreadClass(size: number): string {
   return 'five';
 }
 
+function renderNewBadge(item: PendingItem, mini = false): string {
+  if (item.isDup) return '';
+  const cls = `card-new-badge${mini ? ' mini-badge' : ''}${item.isFirstCharacter ? ' first' : ''}`;
+  const label = item.isFirstCharacter ? '初遇新卡' : '新收藏';
+  return `<span class="${cls}" aria-label="${label}">新</span>`;
+}
+
 function itemIndicator(item: PendingItem): string {
   if (item.isDup) {
     return `<span class="loot-coin">+${item.refund ?? 0}两</span>`;
   }
-  if (item.isFirstCharacter) {
-    return `<span class="loot-new" aria-label="初遇">✦</span>`;
-  }
   return '';
 }
 
-export function renderPackHome(theme: ThemeManifest, state: SaveState): string {
+export function renderPackHome(
+  theme: ThemeManifest,
+  state: SaveState,
+  quantity = 1,
+): string {
   const packs = theme.packs;
   if (packs.length === 0) {
     return `<div class="empty-space"><p>当前书卷暂未配置卡包。</p></div>`;
   }
   const idx = getChosenPackIndex(theme, state);
   const pack = packs[idx];
-  const full = pack.kind === 'unseen' && countMetCharacters(state, theme) === theme.characters.length;
+  const full =
+    pack.kind === 'unseen' && countMetCharacters(state, theme) === theme.characters.length;
+  const safeQty = pack.allowedCounts.includes(quantity)
+    ? quantity
+    : (pack.allowedCounts[0] ?? 1);
+  const totalCost = pack.price * safeQty;
   const hasMultiple = packs.length > 1;
   const prevIdx = (idx - 1 + packs.length) % packs.length;
   const nextIdx = (idx + 1) % packs.length;
@@ -68,43 +81,32 @@ export function renderPackHome(theme: ThemeManifest, state: SaveState): string {
         )
         .join('')}</div>`
     : '';
+  const qtyPicker =
+    !full && pack.allowedCounts.length > 1
+      ? `<div class="pack-qty" role="group" aria-label="选择开包数量">${pack.allowedCounts
+          .map(
+            (v) =>
+              `<button type="button" data-act="qty:${v}" class="${v === safeQty ? 'chosen' : ''}" aria-pressed="${String(v === safeQty)}">${v} 包</button>`,
+          )
+          .join('')}</div>`
+      : '';
 
   return `<div class="showcase">
     <div class="carousel">
       ${wings}
-      <button type="button" data-act="buy" class="packet mainpack" aria-label="${esc(pack.name)}">${packCover(pack)}</button>
+      <button type="button" data-act="pay" class="packet mainpack" aria-label="${esc(pack.name)}"${full ? ' disabled' : ''}>${packCover(pack)}</button>
       ${arrows}
     </div>
     ${pips}
     <h2 class="orn">${esc(pack.name)}</h2>
-    <div class="desc">${pack.cardsPerPack} 张　·　${esc(pack.description)}</div>
-    <button type="button" data-act="buy" class="primary"${full ? ' disabled' : ''}>${
-      full ? '人物已集齐' : `开一包 <em></em>${coinSvg()}${fmtSilver(pack.price)} 两`
+    <div class="desc">${pack.cardsPerPack * safeQty} 张　·　${esc(pack.description)}</div>
+    ${qtyPicker}
+    <button type="button" data-act="pay" class="primary"${full ? ' disabled' : ''}>${
+      full
+        ? '人物已集齐'
+        : `开 ${safeQty} 包 <em></em>${coinSvg()}${fmtSilver(totalCost)} 两`
     }</button>
   </div>`;
-}
-
-export function renderBuyDialogBody(
-  pack: PackDef,
-  quantity: number,
-  cash: number,
-): string {
-  const cost = pack.price * quantity;
-  const qtyPicker =
-    pack.allowedCounts.length > 1
-      ? `<div class="amount">${pack.allowedCounts
-          .map(
-            (v) =>
-              `<button type="button" data-act="qty:${v}" class="${quantity === v ? 'chosen' : ''}">${v} 包</button>`,
-          )
-          .join('')}</div>`
-      : '';
-  const shortage = cost > cash ? `　·　还差 ${Math.ceil(cost - cash)} 两` : '';
-  const action =
-    cost > cash
-      ? `<button type="button" data-act="bank" class="secondary">看看钱袋</button>`
-      : `<button type="button" data-act="pay" class="primary">买下${quantity === 1 ? '这包' : `这 ${quantity} 包`} <em></em>${coinSvg()}${fmtSilver(cost)} 两</button>`;
-  return `${qtyPicker}<p class="count">${pack.cardsPerPack * quantity} 张${shortage}</p>${action}`;
 }
 
 export function renderUnpackStage(
@@ -143,9 +145,11 @@ export function renderUnpackStage(
     (len - pending.pos > 1 ? `<span class="shadowcard far">${renderCardBack()}</span>` : '') +
     (len > pending.pos ? `<span class="shadowcard near">${renderCardBack()}</span>` : '');
   const cardFront =
-    current && artDef ? renderMiniCard(artDef, current.finish, charDef?.name ?? '') : '';
+    current && artDef
+      ? `<span class="turning-front-wrap">${renderMiniCard(artDef, current.finish, charDef?.name ?? '')}${renderNewBadge(current, false)}</span>`
+      : '';
 
-  // Keep greeting clean & evocative: no dry "普卡 / 初遇" text labels.
+  // Keep greeting clean & evocative: duplicate quotes & refunds only; new cards use corner "新" badge.
   let greeting = '';
   if (current && charDef && current.isDup) {
     const line = charDef.dupLines[current.dupLineIndex ?? 0] ?? '';
@@ -160,7 +164,7 @@ export function renderUnpackStage(
   return `<div class="showcase unpack">
     <h2 class="orn">${esc(pack.name)}　${Math.max(1, pending.pos)} / ${len}</h2>
     <div class="carousel">
-      <button type="button" data-act="next" class="single ${current ? 'up' : 'down'}" aria-label="${esc(current && charDef ? `${charDef.name}，${FINISH_LABELS[current.finish]}，${primaryLabel}` : '翻牌')}">
+      <button type="button" data-act="next" class="single ${current ? 'up' : 'down'}" aria-label="${esc(current && charDef ? `${charDef.name}，${FINISH_LABELS[current.finish]}${current.isDup ? '' : '，新获得'}，${primaryLabel}` : '翻牌')}">
         ${deck}
         <span class="turning"><span class="under">${renderCardBack()}</span>${cardFront}</span>
       </button>
@@ -187,8 +191,8 @@ export function renderSpreadGrid(
       const ch = theme.characters.find((c) => c.id === item.characterId);
       const art = ch?.arts.find((a) => a.id === item.artId) ?? ch?.arts[0];
       if (!ch || !art) return '';
-      return `<button type="button" style="--i:${idx}" data-act="read:${esc(theme.id)}:${esc(ch.id)}:${esc(art.id)}:${item.finish}" aria-label="${esc(ch.name)}，${FINISH_LABELS[item.finish]}${item.isDup ? `，重逢 +${item.refund ?? 0} 两` : ''}">
-        ${renderMiniCard(art, item.finish, ch.name)}
+      return `<button type="button" style="--i:${idx}" data-act="read:${esc(theme.id)}:${esc(ch.id)}:${esc(art.id)}:${item.finish}" aria-label="${esc(ch.name)}，${FINISH_LABELS[item.finish]}${item.isDup ? `，重逢 +${item.refund ?? 0} 两` : '，新获得'}">
+        <span class="spread-card-wrap">${renderMiniCard(art, item.finish, ch.name)}${renderNewBadge(item, true)}</span>
         <span class="detail">${renderFinishSwatch(item.finish)}${itemIndicator(item)}</span>
       </button>`;
     })

@@ -41,7 +41,7 @@
 
 .packet,
 .sealed {
-  --size: min(76cqh, 52cqw, 310px);
+  --size: min(74cqh, 50cqw, 300px);
   position: absolute;
   width: var(--size);
   aspect-ratio: 10 / 16.3;
@@ -206,9 +206,50 @@
 .desc {
   color: #e3e3d3;
   letter-spacing: 0.04em;
-  font: 400 14px/1.4 var(--ui);
-  margin: 0 0 4px;
+  font: 400 14px/1.35 var(--ui);
+  margin: 0;
   text-shadow: 0 1px 4px #000;
+}
+
+.pack-qty {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: #041819c4;
+  border: 1px solid #d6ba7f55;
+  gap: 2px;
+  margin: 2px 0 4px;
+  flex-shrink: 0;
+}
+
+.pack-qty button {
+  min-height: var(--touch);
+  min-width: 58px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: 500 13px/1 var(--ui);
+  color: #d8dfcf;
+}
+
+.pack-qty button.chosen {
+  background: linear-gradient(135deg, #f8e6b4, #dfb770);
+  color: #362413;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 #fff8db;
+}
+
+@container phone (max-height: 460px) {
+  .showcase {
+    padding: 2px 0 6px;
+    gap: 2px;
+  }
+  .showcase .orn {
+    font-size: 19px;
+  }
+  .pack-qty {
+    margin: 0 0 2px;
+  }
 }
 
 .sealed .wrapper::before {

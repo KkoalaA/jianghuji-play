@@ -35,7 +35,6 @@ import { renderAlbumDirectory, renderAlbumView } from './views/album.ts';
 import { renderLinksView } from './views/links.ts';
 import {
   fmtSilver,
-  renderBuyDialogBody,
   renderPackHome,
   renderSpreadGrid,
   renderSpreadPager,
@@ -622,7 +621,7 @@ export function mountApp(root: HTMLElement): void {
         ? renderSummary(themes, pendingTheme, saveState, pending, resultPage)
         : renderUnpackStage(pendingTheme, pending);
     } else if (tabIndex === 0) {
-      screenEl.innerHTML = renderPackHome(activeTheme, saveState);
+      screenEl.innerHTML = renderPackHome(activeTheme, saveState, buyQuantity);
     } else if (tabIndex === 1) {
       const page = albumPageByTheme.get(activeTheme.id) ?? 0;
       screenEl.innerHTML = renderAlbumView(themes, activeTheme, saveState, page);
@@ -643,15 +642,11 @@ export function mountApp(root: HTMLElement): void {
     if (write) safePersist();
   };
 
-  const openBuyModal = (): void => {
-    const theme = getActiveTheme();
-    if (!theme || theme.packs.length === 0) return;
-    const savedPackId = saveState.chosenPackByTheme[theme.id];
-    const pack = theme.packs.find((p) => p.id === savedPackId) ?? theme.packs[0];
-    if (!pack.allowedCounts.includes(buyQuantity)) {
+  const syncBuyQuantityForPack = (theme: ThemeManifest, packId: string): void => {
+    const pack = theme.packs.find((p) => p.id === packId) ?? theme.packs[0];
+    if (pack && !pack.allowedCounts.includes(buyQuantity)) {
       buyQuantity = pack.allowedCounts[0] ?? 1;
     }
-    openModal(pack.name, renderBuyDialogBody(pack, buyQuantity, saveState.cash));
   };
 
   const cyclePack = (step: number): void => {
@@ -667,6 +662,7 @@ export function mountApp(root: HTMLElement): void {
       theme.packs.findIndex((p) => p.id === curId),
     );
     const nextPack = theme.packs[(idx + step + theme.packs.length) % theme.packs.length];
+    syncBuyQuantityForPack(theme, nextPack.id);
     saveState = {
       ...saveState,
       chosenPackByTheme: { ...saveState.chosenPackByTheme, [theme.id]: nextPack.id },
@@ -893,36 +889,56 @@ export function mountApp(root: HTMLElement): void {
         const theme = getActiveTheme();
         const target = theme?.packs[numArg];
         if (theme && target) {
+          syncBuyQuantityForPack(theme, target.id);
           saveState = {
             ...saveState,
             chosenPackByTheme: { ...saveState.chosenPackByTheme, [theme.id]: target.id },
           };
+          playTap();
           render();
         }
         return;
       }
+      case 'qty': {
+        const theme = getActiveTheme();
+        const packId = theme ? saveState.chosenPackByTheme[theme.id] : undefined;
+        const pack = theme?.packs.find((p) => p.id === packId) ?? theme?.packs[0];
+        if (pack && pack.allowedCounts.includes(numArg)) {
+          buyQuantity = numArg;
+          playTap();
+          render(false);
+        }
+        return;
+      }
       case 'buy':
-        buyQuantity = 1;
-        settleMoney();
-        openBuyModal();
-        return;
-      case 'qty':
-        buyQuantity = numArg;
-        openBuyModal();
-        return;
       case 'pay': {
         modal.close();
         const theme = getActiveTheme();
-        if (!theme) return;
-        const packId = saveState.chosenPackByTheme[theme.id] ?? theme.packs[0]?.id;
+        if (!theme || theme.packs.length === 0) return;
+        settleMoney();
+        const packId = saveState.chosenPackByTheme[theme.id] ?? theme.packs[0].id;
+        const pack = theme.packs.find((p) => p.id === packId) ?? theme.packs[0];
+        const qty = pack.allowedCounts.includes(buyQuantity)
+          ? buyQuantity
+          : (pack.allowedCounts[0] ?? 1);
+        const cost = pack.price * qty;
+        if (cost > saveState.cash) {
+          const short = Math.ceil(cost - saveState.cash);
+          openModal(
+            '银两不足',
+            `<p class="center">购买 ${qty} 包${esc(pack.name)}共需 ${fmtSilver(cost)} 两，还差 ${fmtSilver(short)} 两。</p>
+             <button type="button" data-act="bank" class="secondary">看看钱袋</button>`,
+          );
+          return;
+        }
         const oldPackSnap = takeSnapshot('.mainpack');
         try {
           saveState = orderPacks(
             saveState,
             themes,
             theme.id,
-            packId,
-            buyQuantity,
+            pack.id,
+            qty,
             Date.now(),
             Math.random,
           );
