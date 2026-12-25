@@ -1,0 +1,113 @@
+/* The shell owns the safe areas, including when a pack hides the tab bar. */
+#game{min-height:0;grid-template-columns:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom)}
+#game nav{padding-bottom:0}
+#game:not(.recap) #screen{container:phone / size}
+#top{padding-top:clamp(4px,1.3dvh,14px);gap:5px}
+#top h1{white-space:nowrap}
+#menu,#leave,#turns button,.money,.pips button,.close,.arrow,#compareBtn,
+#pin,#finishes button,.actions button,.booktitle,.switch,.subaction,
+.speech button,.spread-pager button,.amount button,.options button,
+.summary .spread-pager,.summary .unlocks,.summary .unlocks button,.summary .spread-pager button{
+ min-height:44px;min-width:44px
+}
+.pips{height:44px;flex:none}
+dialog{margin:auto auto calc(env(safe-area-inset-bottom) + 12px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);overscroll-behavior:contain}
+dialog summary{line-height:44px}
+dialog .close{top:4px;right:4px}
+@media(max-width:360px){
+ #top h1{font-size:19px;letter-spacing:.02em}
+ .money{gap:3px;padding:0 7px}
+ .money b{font-size:16px}
+ .actions button{gap:3px;padding:0 4px}
+}
+/* Use the available height after tabs and actions have taken their space. */
+.scroll:is(.album,.landscapes){
+ height:100%;display:flex;align-items:center;flex-direction:column;
+ padding:clamp(6px,3cqh,28px) 0;gap:clamp(6px,1.8cqh,18px)
+}
+.scroll:is(.album,.landscapes)>p{margin:0}
+.album .grid{
+ container-type:size;flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-rows:repeat(2,minmax(0,1fr));gap:8px 3%;margin:0
+}
+.album .grid>*{min-height:0;gap:9px;justify-content:center}
+.album .grid :is(.mini,.pattern){width:min(100%,calc((50cqh - 38px)/1.5));flex:none}
+.album .pattern svg{position:absolute;inset:0;margin:auto}
+.album .editions{min-height:22px}
+.album .grid>div>span:last-child{min-height:22px}
+@container phone (max-height:420px){
+ .scroll:is(.album,.landscapes){padding:4px 0 8px;gap:4px}
+ .scroll .orn{font-size:20px}
+ .album .grid>*{gap:6px}
+ .album .secondary{height:44px;font-size:16px}
+ .scroll:is(.album,.landscapes)>p{font-size:14px}
+}
+/* Keep the dialogue readable and let the constellation scale. */
+.social{height:100%;min-height:0;padding:8px 0;gap:8px;touch-action:pan-y pinch-zoom}
+.orbit-slot{flex:1;width:100%;min-height:0;display:grid;place-items:center;container:slot / size}
+.social .orbit{width:min(95%,91cqh,460px);min-width:0}
+.node{min-width:44px}
+.story{flex:none}
+.speech{align-items:center;padding-block:4px}
+.words{min-height:0}
+@container slot (max-height:310px){
+ .heart{gap:2px;inset:27% 20%}
+ .heart strong{font-size:clamp(15px,7cqw,19px);white-space:nowrap}
+ .heart small{font-size:12px}
+ .node>span:last-child:not(.portrait){bottom:-7px;padding:1px 5px}
+ .knot{width:44px;height:44px}
+}
+@container phone (max-height:500px){
+ .social{padding:4px 0;gap:4px}
+ .speech{font-size:15px;line-height:1.5;gap:4px;grid-template-columns:67px 1fr;padding:1px 0}
+ .speech button{font-size:14px}
+ .storyheading{margin:0}
+}
+@container phone (max-height:390px){
+ .social{padding:0;gap:1px}
+ .speech{font-size:14px}
+ .heart svg{display:none}
+ .social .orbit{width:min(94%,92cqh)}
+ .node>span:last-child:not(.portrait){bottom:-5px;padding:0 3px}
+}
+/* One painting at a time. Enlarged artwork pans independently of the pager. */
+.landscapes{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.landscapes .row{margin:auto;width:100%;padding:clamp(9px,2.4cqh,17px);display:flex;flex-direction:column;min-height:0}
+.landscapes .paper{container-type:size;flex:0 1 auto;height:min(47vw,320px);min-height:56px;display:grid;place-items:center}
+.landscapes .painting,.landscapes .unseen{width:min(100%,177.77cqh);aspect-ratio:16/9}
+.landscapes .painting img{height:100%;object-fit:contain}
+.landscapes .unseen{gap:0}
+.landscapes .row:has(.unseen) p{text-align:center}
+.landscapes .row h3{margin-top:clamp(7px,2cqh,17px)}
+.landscapes .spread-pager{display:flex;align-items:center;gap:16px}
+.landscapes .spread-pager button{display:flex;width:44px}
+.landscapes img,.panorama img{-webkit-user-drag:none}
+@container phone (max-height:460px){
+ .landscapes .row h3{font-size:18px;margin-top:6px}
+ .landscapes .row p{font-size:15px;line-height:1.55;margin-top:5px}
+}
+#modal.wide{width:100%;max-width:none;margin-block:auto;border:0;padding:20px 0;box-shadow:none}
+.panorama{overflow:auto;overscroll-behavior:contain;margin:16px 0;touch-action:pan-x pinch-zoom}
+.panorama img{height:min(52dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 205px),520px);width:auto;margin:0;max-width:none}
+/* Keep card navigation next to the other thumb controls. */
+@media(orientation:portrait){
+ #viewer{min-height:0;grid-template-rows:minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr)}
+ #viewer #stage{grid-row:1;margin:clamp(6px,1.6dvh,15px) 0 8px}
+ #viewer header{grid-row:2;margin:2px auto 6px;width:min(100%,364px)}
+ #viewer footer{grid-row:3}
+ #pin{margin:0}
+ #turns{gap:6px;font-size:18px}
+ #viewer #leave{font-size:15px}
+ #viewer .actions{margin:0}
+}
+/* Preserve the full label width when an unusually short viewport shrinks the cards. */
+@media(orientation:portrait){
+ .summary .loot.five{
+  --cell:min(calc((100cqw - 2 * var(--gap) - 1px) / 3),194px);
+  --card-width:min(var(--cell),calc((100cqh - 2 * var(--label) - var(--rows)) / 3));
+  grid-template-columns:repeat(6,calc((var(--cell) - var(--gap)) / 2))
+ }
+ .summary .loot.five>button:nth-child(n){grid-column:span 2}
+ .summary .loot.five>button:nth-child(4){grid-column:2 / span 2}
+ .summary .loot.five .mini{width:var(--card-width)}
+}

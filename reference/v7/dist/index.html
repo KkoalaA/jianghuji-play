@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#092223">
+<title>江湖集 · 春茶渡</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="fan192.png">
+<link rel="icon" href="fan192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="江湖集">
+<link rel="preload" as="image" href="river.webp">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="play.css?v=5">
+<link rel="stylesheet" href="polish.css?v=6">
+<link rel="stylesheet" href="mobile.css?v=7">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="fan" viewBox="0 0 48 40"><path d="M1 16Q24 -10 47 16L34 28Q24 17 14 28Z" fill="currentColor" stroke="none"/><path d="M24 37L2 16M24 37L46 16M24 37V9M24 37L14 11M24 37L34 11" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="24" cy="36" r="2.5" fill="currentColor"/><path d="M24 32L10 8M24 32L19 4M24 32L29 4M24 32L38 8" stroke="#1c3634" fill="none" stroke-width="1.1"/></symbol>
+<symbol id="compare" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="1.3"/><path d="M5 6H2v12h3m14-12h3v12h-3"/></symbol>
+<symbol id="one" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M12 8l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4L20 12L7 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><g transform="rotate(20 12 12)"><rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M11 18h2"/></g><path d="M2 12Q2 6 6 3m16 9q0 6-4 9"/></symbol>
+<symbol id="flip" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.8"/><path d="M3 9Q-5 17 13 14l-2-2m2 2-2 2M21 15Q29 7 11 10l2-2m-2 2 2 2"/></symbol>
+</defs></svg>
+<div id="game">
+<div id="top">
+<h1><svg><use href="#fan"/></svg>江湖集</h1>
+<button data-act="bank" class="money"><span id="coin"></span><b id="balance"></b>两</button>
+<button data-act="menu" id="menu" aria-label="设置与说明"></button>
+</div>
+<div id="screen"></div>
+<nav aria-label="江湖集"></nav>
+</div>
+<dialog id="modal"></dialog>
+<main id="viewer" hidden>
+<header><button id="leave">‹ 返回</button><h1><svg><use href="#fan"/></svg>江湖集</h1><div id="turns"></div>
+<button id="compareBtn" aria-pressed="false"><svg><use href="#compare"/></svg><span>三卡对照</span></button></header>
+<section id="stage" aria-label="唐小满收藏卡"></section>
+<footer>
+<div id="finishes" aria-label="选择卡片工艺" role="group">
+<button data-finish="paper" aria-pressed="false"><i></i>普卡</button>
+<button data-finish="silver" aria-pressed="false"><i></i>闪卡</button>
+<button data-finish="gold" aria-pressed="true"><i></i>金卡</button>
+</div>
+<button id="pin" data-act="pin" hidden></button>
+<div class="actions">
+<button id="auto" aria-pressed="true"><svg><use href="#pause"/></svg><span>暂停流光</span></button>
+<button id="flipBtn"><svg><use href="#flip"/></svg><span>读小传</span></button>
+<button id="gyro" aria-pressed="false" hidden><svg><use href="#phone"/></svg><span>重力感应</span></button>
+</div>
+</footer>
+</main>
+<template id="card">
+<div class="holder">
+<div class="target" role="button" tabindex="0">
+<div class="pivot">
+<div class="spin">
+<div class="front face">
+<img src="tang.png" alt="飞花扇唐小满，手执朱红折扇，立于江南水岸" draggable="false">
+<div class="film"></div><div class="gleam"></div><div class="stars"></div><div class="metal" aria-hidden="true"></div><div class="lettering"></div>
+</div>
+<div class="back face" aria-hidden="true">
+<div class="bcontent">
+<button type="button" class="booktitle" aria-label="唐小满，返回卡面" tabindex="-1"><svg class="backfan" aria-hidden="true"><use href="#fan"/></svg><span>唐小满</span><small>飞花扇</small></button>
+<div class="readbar" aria-hidden="true"><i></i></div>
+<article class="reading" tabindex="-1" aria-label="唐小满的人物小传、江湖逸闻与人物评说">
+<section class="chapter"><h3>人物小传</h3>
+<p>唐小满在渡口长大。父亲教她认水路，母亲教她使扇。十七岁那年，她接下第一趟镖，护送一箱春茶过了十二座桥。为防水，茶商特地在箱上裹了两层油布，连封条都是新糊的。</p>
+<p>过第十一座桥时，船底忽然响了三声。撑船的老余说是撞了暗桩。小满把手里的扇子一合，也在船板上敲了三下。水底下有人回了两下。</p>
+<p>她伏到船边，只见一只湿淋淋的手，攀着船舷递上来一块木牌。上头是她清早出门时，亲手刻下的一个“满”字。她回头望了望，船舱里那箱茶好端端的，封条也没动过。</p>
+<p>“姑娘，你这箱子漂到下游去啦！”</p>
+<p>木牌的主人姓陶，和两个兄弟在桥洞下讨生活。三人原想捞笔横财，捞起来一瞧，箱底破了个洞，里头一片茶叶也没剩下。最小的那个沉不住气，认定是镖局设局戏弄他们，非要追上来问个明白。</p>
+<p>小满拆开舱里那只箱子，满满一箱石头。她捡起垫在箱底的旧茶纸。陶老三接过去，凑到鼻子底下闻了闻。他说，上游有条空船，船老大身上也有这股香。</p>
+<p>天擦黑时，四个人在第十二座桥下找着了那条船。小满在船头坐下，摇了半晌扇子。风一吹，茶香从竹篙里透了出来。小满用扇骨挑开篙底的木塞，碧绿的茶尖便落了她一掌。那船老大，正是早上替她给箱子裹油布的伙计。</p>
+<p>镖交得分毫不差。回家的路上，小满把那块泡胀的木牌削成扇坠，歪歪斜斜刻了个“陶”字。</p></section>
+<section class="chapter"><h3>江湖逸闻</h3>
+<p>有人问她：“头一趟镖遇过几个强盗？”她想了想，说有三个，回程时还搭了他们的船。</p>
+<p>许多年后，渡口多了家茶铺。掌柜姓陶，伙计也姓陶。每逢新茶上岸，柜上总给一位老客留个临水的座儿。客人若没来，桌上便搁一柄红扇。</p></section>
+<section class="chapter"><h3>人物评说</h3>
+<p>唐小满使扇的功夫，渡口人人都见过。可说起她最漂亮的一招，老余只肯提那三下敲船板的响声。</p>
+<p>换了旁人，听见船底有贼，头一个念头多半是拔刀。她却愿意先敲回去，听听水下的人有什么话说。</p></section>
+<div class="endmark" aria-label="全文完">卷终</div>
+</article></div></div>
+</div></div></div>
+<div class="caption"></div></div>
+</template>
+<div id="notice" role="status" hidden></div>
+<script src="metal.js?v=5"></script>
+<script src="game.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script src="play.js?v=7"></script>
+</body>
+</html>
