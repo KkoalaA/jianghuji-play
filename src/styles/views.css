@@ -783,8 +783,16 @@
   -webkit-user-select: none;
 }
 
-.album-card-btn,
+.album-card-wrap,
 .album-card-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.album-card-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -796,16 +804,8 @@
 
 .album-card-btn .mini,
 .album-card-empty .pattern {
-  width: min(86cqw, calc((100cqh - 56px) / 1.5), 310px);
+  width: min(86cqw, calc((100cqh - 94px) / 1.5), 310px);
   flex: none;
-}
-
-.album-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  min-height: 44px;
 }
 
 .album-name {
@@ -813,6 +813,7 @@
   font-weight: 600;
   color: #ffe5a9;
   letter-spacing: 0.06em;
+  line-height: 1.25;
 }
 
 .album-name small {
@@ -822,38 +823,72 @@
   color: #d4dccd;
 }
 
-.editions {
+.album-switcher {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 24px;
-  font-size: 12px;
-  color: #aabcb4;
+  gap: 2px;
 }
 
-.editions .art-chip {
-  padding: 1px 8px;
-  border-radius: 999px;
-  border: 1px solid #d6ba7f55;
-  color: #e4ddca;
-  font-size: 11px;
-}
-
-.album-controls {
-  flex: 0 0 auto;
+.album-arts {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: min(100%, 380px);
+}
+
+.album-arts .art-chip {
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #d6ba7f55;
+  background: #051d1ec4;
+  color: #e4ddca;
+  font-size: 12px;
+}
+
+.album-arts .art-chip.active {
+  background: #f0cc86;
+  color: #2c1e12;
+  font-weight: 600;
+  border-color: #ffe8b5;
+}
+
+.editions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--touch);
+}
+
+.swatch-btn {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  border-radius: 10px;
+}
+
+.swatch-btn .finish-swatch {
+  width: 17px;
+  height: 22px;
+}
+
+.album-controls {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 44px auto 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
 .album-controls button {
   min-height: var(--touch);
   min-width: var(--touch);
   padding: 0 10px;
-  border-radius: 10px;
+  border-radius: 999px;
   border: 1px solid #d9b27055;
   background: #062122cc;
   color: #ffdc97;
@@ -861,15 +896,19 @@
 }
 
 .album-controls .dir-btn {
-  border-color: #d9b270aa;
-  background: #0c2f30e0;
+  padding: 0 16px;
+  gap: 6px;
+  border-color: #d9b27099;
+  background: #0b2d2ee0;
   color: #ffe8b5;
 }
 
-.album-page-num {
+.album-controls .dir-btn small {
+  margin-left: 2px;
+  padding-left: 8px;
+  border-left: 1px solid #d9b27044;
+  color: #d8e2d6;
   font-size: 13px;
-  color: #e5e9dc;
-  min-width: 72px;
   font-variant-numeric: tabular-nums;
 }
 

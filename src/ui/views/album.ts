@@ -1,4 +1,4 @@
-import { FINISHES } from '../../content/types.ts';
+import { FINISHES, FINISH_LABELS } from '../../content/types.ts';
 import type { ThemeManifest } from '../../content/types.ts';
 import {
   countMetCharacters,
@@ -46,27 +46,43 @@ export function renderAlbumView(
 
   let cardMarkup: string;
   if (displayed && art) {
+    const ownedArtIds = new Set(owned.map((c) => c.artId));
+    const ownedArts = character.arts.filter((a) => ownedArtIds.has(a.id));
     const finishesForDisplayedArt = FINISHES.filter((f) =>
       owned.some((card) => card.artId === displayed.artId && card.finish === f),
     );
-    const hasMultiArts = new Set(owned.map((c) => c.artId)).size >= 2;
+
+    const artSwitcherHtml =
+      ownedArts.length >= 2
+        ? `<div class="album-arts" role="group" aria-label="切换展示立绘">${ownedArts
+            .map(
+              (a) =>
+                `<button type="button" class="art-chip${a.id === displayed.artId ? ' active' : ''}" data-act="album-art:${esc(character.id)}:${esc(a.id)}" aria-pressed="${String(a.id === displayed.artId)}">${esc(a.label)}</button>`,
+            )
+            .join('')}</div>`
+        : '';
+
     const editionsHtml = finishesForDisplayedArt
-      .map((f) => renderFinishSwatch(f, f === displayed.finish))
+      .map((f) => {
+        const isFeatured = f === displayed.finish;
+        return `<button type="button" class="swatch-btn" data-act="album-pin:${esc(character.id)}:${esc(displayed.artId)}:${f}" aria-pressed="${String(isFeatured)}" aria-label="设为展示：${FINISH_LABELS[f]}">${renderFinishSwatch(f, isFeatured)}</button>`;
+      })
       .join('');
 
-    cardMarkup = `<button type="button" class="album-card-btn" data-act="read:${esc(theme.id)}:${esc(character.id)}:${esc(displayed.artId)}:${displayed.finish}" aria-label="${esc(character.name)}，点击赏鉴">
-      ${renderMiniCard(art, displayed.finish, character.name)}
-      <div class="album-meta">
+    cardMarkup = `<div class="album-card-wrap">
+      <button type="button" class="album-card-btn" data-act="read:${esc(theme.id)}:${esc(character.id)}:${esc(displayed.artId)}:${displayed.finish}" aria-label="${esc(character.name)}，点击赏鉴">
+        ${renderMiniCard(art, displayed.finish, character.name)}
         <span class="album-name">${esc(character.name)}<small>${esc(character.title)}</small></span>
-        <span class="editions">${hasMultiArts ? `<span class="art-chip">${esc(art.label)}</span>` : ''}${editionsHtml}</span>
+      </button>
+      <div class="album-switcher">
+        ${artSwitcherHtml}
+        <div class="editions" role="group" aria-label="选择卡册展示工艺">${editionsHtml}</div>
       </div>
-    </button>`;
+    </div>`;
   } else {
     cardMarkup = `<div class="album-card-empty">
       ${renderCardBack()}
-      <div class="album-meta">
-        <span class="album-name">待相逢</span>
-      </div>
+      <span class="album-name">待相逢</span>
     </div>`;
   }
 
@@ -79,8 +95,9 @@ export function renderAlbumView(
     <div class="album-stage">${cardMarkup}</div>
     <div class="album-controls">
       <button type="button" data-act="album-page:-1" aria-label="上一页"${total <= 1 ? ' disabled' : ''}>${iconSvg('left')}</button>
-      <button type="button" data-act="album-dir" class="dir-btn">${iconSvg('grid')}目录</button>
-      <span class="album-page-num" role="status">第 ${safeIndex + 1} / ${total} 页</span>
+      <button type="button" data-act="album-dir" class="dir-btn" aria-label="打开目录，当前第 ${safeIndex + 1} / ${total} 页">
+        ${iconSvg('grid')}<span>目录</span><small>${safeIndex + 1} / ${total}</small>
+      </button>
       <button type="button" data-act="album-page:1" aria-label="下一页"${total <= 1 ? ' disabled' : ''}>${iconSvg('right')}</button>
     </div>
   </section>`;

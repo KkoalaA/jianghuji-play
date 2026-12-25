@@ -1,6 +1,8 @@
 import { getThemesBySpace } from '../content/index.ts';
 import type { Finish, SaveSpace, ThemeManifest } from '../content/types.ts';
 import {
+  getDisplayCard,
+  getOwnedForCharacter,
   isRelationUnlocked,
   isSceneUnlocked,
   setDisplayPreference,
@@ -219,15 +221,6 @@ export function mountApp(root: HTMLElement): void {
   const viewer = createCardViewer({
     getState: () => saveState,
     getTheme: getThemeById,
-    onPinDisplay: (characterId, artId, finish) => {
-      try {
-        saveState = setDisplayPreference(saveState, characterId, artId, finish);
-        safePersist();
-        render(false);
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : '设置展示失败');
-      }
-    },
     onToast: showToast,
     onClose: () => {
       gameEl.hidden = false;
@@ -1012,6 +1005,44 @@ export function mountApp(root: HTMLElement): void {
       case 'album-page':
         shiftAlbumPage(numArg);
         return;
+      case 'album-pin': {
+        const charId = parts[1];
+        const artId = parts[2];
+        const finish = parts[3] as Finish;
+        try {
+          saveState = setDisplayPreference(saveState, charId, artId, finish);
+          playTap();
+          safePersist();
+          render(false);
+          runMotion(
+            screenEl.querySelector('.album-card-btn .mini'),
+            [{ opacity: 0.6, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }],
+            220,
+          );
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : '切换展示失败');
+        }
+        return;
+      }
+      case 'album-art': {
+        const charId = parts[1];
+        const artId = parts[2];
+        const owned = getOwnedForCharacter(saveState, charId);
+        const candidates = owned.filter((c) => c.artId === artId);
+        if (candidates.length === 0) return;
+        const curDisplay = getDisplayCard(saveState, charId);
+        const chosen =
+          candidates.find((c) => c.finish === curDisplay?.finish) ?? candidates[0];
+        try {
+          saveState = setDisplayPreference(saveState, charId, chosen.artId, chosen.finish);
+          playTap();
+          safePersist();
+          render(false);
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : '切换立绘失败');
+        }
+        return;
+      }
       case 'album-dir': {
         const theme = getActiveTheme();
         if (!theme) return;

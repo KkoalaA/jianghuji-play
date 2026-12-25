@@ -641,24 +641,6 @@ main#viewer {
   background: linear-gradient(135deg, #f3b632, #fff7b6 32%, #e9a221 56%, #a95a0e 68%, #fbdd6c 88%);
 }
 
-#pin {
-  min-height: var(--touch);
-  min-width: var(--touch);
-  padding: 0 12px;
-  gap: 5px;
-  font-size: 14px;
-  color: #ffdd96;
-}
-
-#pin svg {
-  width: 15px;
-  height: 15px;
-}
-
-#pin[aria-pressed="true"] {
-  color: #c8d8ce;
-}
-
 #viewer .actions {
   display: flex;
   justify-content: center;
@@ -818,8 +800,6 @@ body.multi #finishes {
 
 body.reading-mode #art-variants,
 body.reading-mode #finishes,
-body.reading-mode #pin,
-body.reading-mode #auto,
 body.reading-mode #gyro {
   display: none;
 }

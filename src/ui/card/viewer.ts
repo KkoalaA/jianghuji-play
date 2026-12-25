@@ -12,7 +12,6 @@ import { createFrameMarkup } from './metal.ts';
 export interface CardViewerCallbacks {
   getState: () => SaveState;
   getTheme: (themeId: string) => ThemeManifest | undefined;
-  onPinDisplay: (characterId: string, artId: string, finish: Finish) => void;
   onToast: (message: string) => void;
   onClose: () => void;
 }
@@ -30,7 +29,6 @@ export interface CardViewer {
   isOpen(): boolean;
   open(options: OpenCardOptions): void;
   close(): void;
-  refreshPinState(): void;
 }
 
 interface CardSlot {
@@ -88,11 +86,7 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
           (f) => `<button type="button" data-finish="${f}" aria-pressed="false"><i></i>${FINISH_LABELS[f]}</button>`,
         ).join('')}
       </div>
-      <button type="button" id="pin" hidden></button>
       <div class="actions">
-        <button type="button" id="auto" aria-pressed="true">
-          <svg aria-hidden="true"><use href="#pause"/></svg><span>暂停流光</span>
-        </button>
         <button type="button" id="flipBtn">
           <svg aria-hidden="true"><use href="#flip"/></svg><span>读小传</span>
         </button>
@@ -110,8 +104,6 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
   const compareBtn = viewer.querySelector('#compareBtn') as HTMLButtonElement;
   const artBar = viewer.querySelector('#art-variants') as HTMLElement;
   const finishBtns = [...viewer.querySelectorAll<HTMLButtonElement>('#finishes button')];
-  const pinBtn = viewer.querySelector('#pin') as HTMLButtonElement;
-  const autoBtn = viewer.querySelector('#auto') as HTMLButtonElement;
   const flipBtn = viewer.querySelector('#flipBtn') as HTMLButtonElement;
   const gyroBtn = viewer.querySelector('#gyro') as HTMLButtonElement;
 
@@ -317,26 +309,6 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
     window.removeEventListener('deviceorientation', handleOrientation);
   };
 
-  const refreshPinState = (): void => {
-    if (viewer.hidden || !currentChar || demoCompare || back) {
-      pinBtn.hidden = true;
-      return;
-    }
-    const state = callbacks.getState();
-    const owned = getOwnedForCharacter(state, currentChar.id);
-    if (owned.length < 2) {
-      pinBtn.hidden = true;
-      return;
-    }
-    const displayed = getDisplayCard(state, currentChar.id);
-    const isPinned =
-      displayed?.artId === currentArtId && displayed?.finish === selectedFinish;
-    pinBtn.hidden = false;
-    pinBtn.disabled = isPinned;
-    pinBtn.setAttribute('aria-pressed', String(isPinned));
-    pinBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z" fill="${isPinned ? 'currentColor' : 'none'}"/></svg>${isPinned ? '卡册展示中' : '设为卡册展示'}`;
-  };
-
   const refreshArtAndFinishButtons = (): void => {
     if (!currentChar) return;
     const state = callbacks.getState();
@@ -405,16 +377,13 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
 
     if (back) syncReadingProgress(activeSlot(), true);
 
-    autoBtn.hidden = !compare && selectedFinish === 'paper';
-    gyroBtn.hidden = autoBtn.hidden || !canTilt;
+    const hasShimmer = compare || selectedFinish !== 'paper';
+    gyroBtn.hidden = !hasShimmer || !canTilt;
     flipBtn.hidden = compare;
     updateButtonLabel(flipBtn, back ? '看正面' : '读小传');
-    updateButtonLabel(autoBtn, auto ? '暂停流光' : '自动流光', auto ? 'pause' : 'play');
-    autoBtn.setAttribute('aria-pressed', String(auto));
     gyroBtn.setAttribute('aria-pressed', String(sensor));
     updateButtonLabel(gyroBtn, sensor ? '关闭感应' : '重力感应');
     refreshArtAndFinishButtons();
-    refreshPinState();
   };
 
   const toggleFlip = (): void => {
@@ -646,12 +615,6 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
     syncUi();
   });
 
-  pinBtn.addEventListener('click', () => {
-    if (!currentChar || demoCompare) return;
-    callbacks.onPinDisplay(currentChar.id, currentArtId, selectedFinish);
-    refreshPinState();
-  });
-
   turnsEl.addEventListener('click', (e) => {
     const btn = (e.target as Element).closest<HTMLButtonElement>('[data-turn]');
     if (!btn || !currentTheme || !currentChar) return;
@@ -669,20 +632,10 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
     previousFocus = savedFocus;
   });
 
-  autoBtn.addEventListener('click', () => {
-    if (sensor) disableSensor();
-    auto = !auto;
-    if (!auto) {
-      tx = x;
-      ty = y;
-    }
-    holdUntil = 0;
-    syncUi();
-  });
-
   gyroBtn.addEventListener('click', async () => {
     if (sensor) {
       disableSensor();
+      auto = !reduceMotion;
       syncUi();
       return;
     }
@@ -739,6 +692,5 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
     isOpen: () => !viewer.hidden,
     open,
     close,
-    refreshPinState,
   };
 }
