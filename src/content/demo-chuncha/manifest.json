@@ -1,0 +1,401 @@
+{
+  "id": "theme_chuncha",
+  "name": "春茶渡",
+  "space": "demo",
+  "order": 1,
+  "characters": [
+    {
+      "id": "char_tang",
+      "order": 1,
+      "name": "唐小满",
+      "title": "飞花扇",
+      "defaultArtId": "art_default",
+      "arts": [
+        {
+          "id": "art_default",
+          "label": "默认立绘",
+          "image": "assets/demo-chuncha/tang.png",
+          "alt": "飞花扇唐小满，手执朱红折扇，立于江南水岸",
+          "portraitFocus": [54, 15]
+        }
+      ],
+      "chapters": [
+        {
+          "heading": "人物小传",
+          "paragraphs": [
+            "唐小满在渡口长大。父亲教她认水路，母亲教她使扇。十七岁那年，她接下第一趟镖，护送一箱春茶过了十二座桥。为防水，茶商特地在箱上裹了两层油布，连封条都是新糊的。",
+            "过第十一座桥时，船底忽然响了三声。撑船的老余说是撞了暗桩。小满把手里的扇子一合，也在船板上敲了三下。水底下有人回了两下。",
+            "她伏到船边，只见一只湿淋淋的手，攀着船舷递上来一块木牌。上头是她清早出门时，亲手刻下的一个“满”字。她回头望了望，船舱里那箱茶好端端的，封条也没动过。",
+            "“姑娘，你这箱子漂到下游去啦！”",
+            "木牌的主人姓陶，和两个兄弟在桥洞下讨生活。三人原想捞笔横财，捞起来一瞧，箱底破了个洞，里头一片茶叶也没剩下。最小的那个沉不住气，认定是镖局设局戏弄他们，非要追上来问个明白。",
+            "小满拆开舱里那只箱子，满满一箱石头。她捡起垫在箱底的旧茶纸。陶老三接过去，凑到鼻子底下闻了闻。他说，上游有条空船，船老大身上也有这股香。",
+            "天擦黑时，四个人在第十二座桥下找着了那条船。小满在船头坐下，摇了半晌扇子。风一吹，茶香从竹篙里透了出来。小满用扇骨挑开篙底的木塞，碧绿的茶尖便落了她一掌。那船老大，正是早上替她给箱子裹油布的伙计。",
+            "镖交得分毫不差。回家的路上，小满把那块泡胀的木牌削成扇坠，歪歪斜斜刻了个“陶”字。"
+          ]
+        },
+        {
+          "heading": "江湖逸闻",
+          "paragraphs": [
+            "有人问她：“头一趟镖遇过几个强盗？”她想了想，说有三个，回程时还搭了他们的船。",
+            "许多年后，渡口多了家茶铺。掌柜姓陶，伙计也姓陶。每逢新茶上岸，柜上总给一位老客留个临水的座儿。客人若没来，桌上便搁一柄红扇。"
+          ]
+        },
+        {
+          "heading": "人物评说",
+          "paragraphs": [
+            "唐小满使扇的功夫，渡口人人都见过。可说起她最漂亮的一招，老余只肯提那三下敲船板的响声。",
+            "换了旁人，听见船底有贼，头一个念头多半是拔刀。她却愿意先敲回去，听听水下的人有什么话说。"
+          ]
+        }
+      ],
+      "dupLines": [
+        "茶我请，你可要讲个故事。",
+        "拿着，路上买包桂花糖。",
+        "又见面啦！请你喝新茶。"
+      ]
+    },
+    {
+      "id": "char_lu",
+      "order": 2,
+      "name": "陆停舟",
+      "title": "一叶孤舟",
+      "defaultArtId": "art_default",
+      "arts": [
+        {
+          "id": "art_default",
+          "label": "默认立绘",
+          "image": "assets/demo-chuncha/lu.webp",
+          "alt": "一叶孤舟陆停舟",
+          "portraitFocus": [43, 14]
+        }
+      ],
+      "chapters": [
+        {
+          "heading": "人物小传",
+          "paragraphs": [
+            "陆停舟自幼跟船往来南北。旁人把山势画在纸上，他却把险滩、浅湾和暗礁都记成了剑招。一趟船走下来，恰好是三十六式。"
+          ]
+        },
+        {
+          "heading": "江湖逸闻",
+          "paragraphs": [
+            "他渡人有个规矩，带书的客人念一段给他听，便免收船钱。有一年春天，一个说书人竟在他的船上住了半月。"
+          ]
+        },
+        {
+          "heading": "人物评说",
+          "paragraphs": [
+            "江湖上都说他一剑能断急流。可他那把剑，磨得最亮的地方却是替人削船桨的那一截。"
+          ]
+        }
+      ],
+      "dupLines": [
+        "这趟船钱，退你了。",
+        "风顺，省下的船钱归你。",
+        "上岸替我买一壶酒吧。"
+      ]
+    },
+    {
+      "id": "char_gu",
+      "order": 3,
+      "name": "顾松年",
+      "title": "松鹤翁",
+      "defaultArtId": "art_default",
+      "arts": [
+        {
+          "id": "art_default",
+          "label": "默认立绘",
+          "image": "assets/demo-chuncha/gu.webp",
+          "alt": "松鹤翁顾松年",
+          "portraitFocus": [54, 15]
+        }
+      ],
+      "chapters": [
+        {
+          "heading": "人物小传",
+          "paragraphs": [
+            "顾松年年轻时爱跟人比快，年过七旬才在山顶搭了间草庐，日日练一套极慢的拳。山中白鹤渐渐认得了他，时常落在他袖边。"
+          ]
+        },
+        {
+          "heading": "江湖逸闻",
+          "paragraphs": [
+            "陆停舟第一次上山求教时，顾松年只让他提了两桶水下山。等他第二次上来，老人伸手摸了摸他的袖口，笑道：“这回没洒。”"
+          ]
+        },
+        {
+          "heading": "人物评说",
+          "paragraphs": [
+            "他把一身功夫藏进了提水、扫阶、迎客这些小事里。看出来的人，也算入了门。"
+          ]
+        }
+      ],
+      "dupLines": [
+        "山路还长，买双好鞋。",
+        "来得巧，带点茶钱下山。",
+        "留着，给山下的孩子买糖。"
+      ]
+    },
+    {
+      "id": "char_pei",
+      "order": 4,
+      "name": "裴断岳",
+      "title": "独眼阎罗",
+      "defaultArtId": "art_default",
+      "arts": [
+        {
+          "id": "art_default",
+          "label": "默认立绘",
+          "image": "assets/demo-chuncha/pei.webp",
+          "alt": "独眼阎罗裴断岳",
+          "portraitFocus": [50, 14]
+        }
+      ],
+      "chapters": [
+        {
+          "heading": "人物小传",
+          "paragraphs": [
+            "裴断岳守着两山之间的一条铁索桥。他向过桥的商队收钱，来一个拦一个，偏偏每逢大雪封山，就把桥头客栈的柴火和米缸都添得满满的。"
+          ]
+        },
+        {
+          "heading": "江湖逸闻",
+          "paragraphs": [
+            "他眼罩里缝着一枚旧铜钱。那是守桥第一天，一个过路的孩子付给他的。"
+          ]
+        },
+        {
+          "heading": "人物评说",
+          "paragraphs": [
+            "桥头很少有人敢叫他的大名。桥那头倒是人人都喊他老裴。"
+          ]
+        }
+      ],
+      "dupLines": [
+        "老熟人了，过桥免钱。",
+        "拿着。别说是我给的。",
+        "今儿过桥，我倒贴。"
+      ]
+    },
+    {
+      "id": "char_qian",
+      "order": 5,
+      "name": "钱万春",
+      "title": "金算盘",
+      "defaultArtId": "art_default",
+      "arts": [
+        {
+          "id": "art_default",
+          "label": "默认立绘",
+          "image": "assets/demo-chuncha/qian.webp",
+          "alt": "金算盘钱万春",
+          "portraitFocus": [43, 14]
+        }
+      ],
+      "chapters": [
+        {
+          "heading": "人物小传",
+          "paragraphs": [
+            "钱万春从一副旧算盘起家，做了二十年茶叶生意。每逢有船远行，他都亲自送到码头，在衣袖里掐算一趟往返的日子。"
+          ]
+        },
+        {
+          "heading": "江湖逸闻",
+          "paragraphs": [
+            "他有一本从不催收的账簿。谁家添了孩子，哪条船坏了篷，里面记得清清楚楚。"
+          ]
+        },
+        {
+          "heading": "人物评说",
+          "paragraphs": [
+            "他最爱听的响声有两种。白天是算珠碰木框，夜里是晚归的船在窗下摇铃。"
+          ]
+        }
+      ],
+      "dupLines": [
+        "老主顾，给你抹个零。",
+        "算盘一响，分你一份。",
+        "这一趟的红利，有你一份。"
+      ]
+    },
+    {
+      "id": "char_wen",
+      "order": 6,
+      "name": "温九川",
+      "title": "听雨客",
+      "defaultArtId": "art_default",
+      "arts": [
+        {
+          "id": "art_default",
+          "label": "默认立绘",
+          "image": "assets/demo-chuncha/wen.webp",
+          "alt": "听雨客温九川",
+          "portraitFocus": [63, 15]
+        }
+      ],
+      "chapters": [
+        {
+          "heading": "人物小传",
+          "paragraphs": [
+            "温九川替人跑了半辈子山路。走不快以后，他就带着一根木杖，住进了山脚的旧驿亭。每逢落雨，他便敲敲石阶，听山涧里的回声。"
+          ]
+        },
+        {
+          "heading": "江湖逸闻",
+          "paragraphs": [
+            "他从来不说哪天会下雨。可若见他把草鞋挂到屋梁上，过路人便会在亭中多留一宿。"
+          ]
+        },
+        {
+          "heading": "人物评说",
+          "paragraphs": [
+            "人走过的路多了，才晓得有些时候，肯陪人停一停就是最大的帮忙。"
+          ]
+        }
+      ],
+      "dupLines": [
+        "雨要来了，先去买把伞。",
+        "天凉，喝碗热汤再走。",
+        "拿去，添一盏夜路的灯。"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_tang_lu",
+      "order": 1,
+      "members": ["char_tang", "char_lu"],
+      "label": "旧识",
+      "summary": "十二桥下那趟水路，是陆停舟悄悄替唐小满引的船。",
+      "encounterTitle": "十二桥下",
+      "lines": [
+        "十二座桥，你怎么偏在最后一座等我？",
+        "前十一座，我都在你船后头。"
+      ]
+    },
+    {
+      "id": "rel_gu_lu",
+      "order": 2,
+      "members": ["char_gu", "char_lu"],
+      "label": "师徒",
+      "summary": "陆停舟的第一套剑法，是顾松年用一根松枝教的。",
+      "encounterTitle": "一枝松",
+      "lines": [
+        "当年教你的那柄剑，还在么？",
+        "早生了根。师父，明春来船头看松吧。"
+      ]
+    },
+    {
+      "id": "rel_pei_gu",
+      "order": 3,
+      "members": ["char_pei", "char_gu"],
+      "label": "同门",
+      "summary": "顾松年与裴断岳曾在同一间屋檐下听过三年晨钟。",
+      "encounterTitle": "三年晨钟",
+      "lines": [
+        "师兄，当年晨钟一响，你总比我先到。",
+        "你替我敲了三年的钟，我总得替你把早饭留着。"
+      ]
+    },
+    {
+      "id": "rel_pei_wen",
+      "order": 4,
+      "members": ["char_pei", "char_wen"],
+      "label": "救命之恩",
+      "summary": "裴断岳被困雪谷那夜，温九川循着敲石声，背着他走了十里。",
+      "encounterTitle": "雪谷夜话",
+      "lines": [
+        "那年雪那么大，你怎么听见我的？",
+        "你敲了三下石头。山里的石头，哪会自己敲三下？"
+      ]
+    },
+    {
+      "id": "rel_wen_qian",
+      "order": 5,
+      "members": ["char_wen", "char_qian"],
+      "label": "故交",
+      "summary": "钱万春每年送往旧驿亭的一斤茶，换来的是温九川一整年的山路消息。",
+      "encounterTitle": "驿亭春茶",
+      "lines": [
+        "今年山路好走，茶就不必送了。",
+        "路好走，我亲自来。多备只杯子。"
+      ]
+    },
+    {
+      "id": "rel_tang_qian",
+      "order": 6,
+      "members": ["char_tang", "char_qian"],
+      "label": "雇主与镖师",
+      "summary": "钱万春把当年头一箱明前茶交给了初出茅庐的唐小满。",
+      "encounterTitle": "头一趟镖",
+      "lines": [
+        "那年我才十七，你就敢把一箱春茶交给我？",
+        "我看你一路护着那碗茶，连一滴都没洒。"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene_tea",
+      "order": 1,
+      "title": "桥下春茶",
+      "description": "陆停舟挑亮了桅灯。唐小满把失而复得的春茶递上岸，钱万春当场烧水，三人就着河上的月色，喝了这一年的第一盏。",
+      "image": "assets/demo-chuncha/tea.webp",
+      "members": ["char_tang", "char_lu", "char_qian"]
+    },
+    {
+      "id": "scene_boat",
+      "order": 2,
+      "title": "松下归舟",
+      "description": "山路被大雨冲断。温九川刚在渡口坐下，陆停舟便撑船来接。远处两道熟悉的身影从松林中走出，多年未见的同门终于又上了同一条船。",
+      "image": "assets/demo-chuncha/boat.webp",
+      "members": ["char_lu", "char_gu", "char_pei", "char_wen"]
+    }
+  ],
+  "packs": [
+    {
+      "id": "pack_river",
+      "order": 1,
+      "name": "江湖包",
+      "description": "江湖偶遇",
+      "cover": "assets/demo-chuncha/river.webp",
+      "price": 100,
+      "cardsPerPack": 5,
+      "allowedCounts": [1, 3, 5],
+      "kind": "standard"
+    },
+    {
+      "id": "pack_friends",
+      "order": 2,
+      "name": "缘分包",
+      "description": "两段缘分",
+      "cover": "assets/demo-chuncha/friends.webp",
+      "price": 200,
+      "cardsPerPack": 3,
+      "allowedCounts": [1, 3, 5],
+      "kind": "bond"
+    },
+    {
+      "id": "pack_rare",
+      "order": 3,
+      "name": "拾遗包",
+      "description": "至少一位新朋友",
+      "cover": "assets/demo-chuncha/rare.webp",
+      "price": 500,
+      "cardsPerPack": 5,
+      "allowedCounts": [1],
+      "kind": "unseen"
+    },
+    {
+      "id": "pack_jade",
+      "order": 4,
+      "name": "典藏包",
+      "description": "必有闪卡或金卡",
+      "cover": "assets/demo-chuncha/jade.webp",
+      "price": 300,
+      "cardsPerPack": 5,
+      "allowedCounts": [1, 3, 5],
+      "kind": "guaranteed_foil"
+    }
+  ]
+}
