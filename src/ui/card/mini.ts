@@ -1,3 +1,4 @@
+import { FINISH_LABELS } from '../../content/types.ts';
 import type { ArtVariant, Finish } from '../../content/types.ts';
 import { assetUrl } from '../assets.ts';
 import { esc, fanSvg } from '../icons.ts';
@@ -5,6 +6,11 @@ import { createFrameMarkup } from './metal.ts';
 
 export function renderCardBack(): string {
   return `<span class="pattern">${fanSvg()}</span>`;
+}
+
+export function renderFinishSwatch(finish: Finish, featured = false): string {
+  const label = FINISH_LABELS[finish];
+  return `<span class="finish-swatch ${finish}${featured ? ' featured' : ''}" role="img" aria-label="${label}" title="${label}"><i></i></span>`;
 }
 
 export function renderMiniCard(art: ArtVariant, finish: Finish, alt: string): string {

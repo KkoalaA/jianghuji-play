@@ -3,6 +3,7 @@ import type { ArtVariant, CharacterDef, Finish, ThemeManifest } from '../../cont
 import { getDisplayCard, getOwnedForCharacter } from '../../core/collection.ts';
 import type { SaveState } from '../../core/types.ts';
 import { assetUrl } from '../assets.ts';
+import { playFlip, playTap } from '../audio.ts';
 import { CARD_DRAG_THRESHOLD_PX } from '../gesture.ts';
 import { esc, fanSvg, iconSvg } from '../icons.ts';
 import { applyCalligraphyMask } from './mask.ts';
@@ -422,6 +423,7 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
     if (back) syncReadingProgress(activeSlot());
     back = !back;
     drag = null;
+    playFlip(back ? 'paper' : selectedFinish, false);
     syncUi();
     const slot = activeSlot();
     if (back) slot.readingEl.focus({ preventScroll: true });
@@ -612,6 +614,7 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
 
   finishBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
+      playTap();
       selectedFinish = btn.dataset.finish as Finish;
       compare = false;
       back = false;

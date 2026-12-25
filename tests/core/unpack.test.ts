@@ -97,24 +97,34 @@ describe('unpack flow (including Test Case 1)', () => {
       })),
     ).toEqual(lockedSequence);
 
-    // Continue revealing remaining 8 cards.
-    while (!restored.pending?.finished) {
+    // Continue revealing remaining 8 cards one by one.
+    while (restored.pending && restored.pending.pos < restored.pending.items.length) {
       restored = revealNextCard(restored, chuncha, t0 + 20_000, rng);
     }
 
-    const totalRefund = restored.pending.items.reduce(
+    // Card 15 / 15 must remain individually visible (finished === false) before summary.
+    expect(restored.pending?.pos).toBe(15);
+    expect(restored.pending?.finished).toBe(false);
+    expect(restored.openedPacks).toBe(3);
+
+    const totalRefund = restored.pending!.items.reduce(
       (sum, item) => sum + (item.refund ?? 0),
       0,
     );
     expect(restored.cash).toBe(balanceAfterBuy + totalRefund);
-    expect(restored.openedPacks).toBe(3);
-    expect(restored.pending.pos).toBe(15);
+
+    // One more revealNextCard ("摊开看看") transitions to finished summary without double-settling.
+    const summarized = revealNextCard(restored, chuncha, t0 + 25_000, rng);
+    expect(summarized.pending?.finished).toBe(true);
+    expect(summarized.openedPacks).toBe(3);
+    expect(summarized.cash).toBe(restored.cash);
+    expect(summarized.book).toHaveLength(restored.book.length);
 
     // Calling revealNextCard again after finished is a complete no-op.
-    const afterExtraReveal = revealNextCard(restored, chuncha, t0 + 30_000, rng);
-    expect(afterExtraReveal).toBe(restored);
-    expect(afterExtraReveal.cash).toBe(restored.cash);
-    expect(afterExtraReveal.book).toHaveLength(restored.book.length);
+    const afterExtraReveal = revealNextCard(summarized, chuncha, t0 + 30_000, rng);
+    expect(afterExtraReveal).toBe(summarized);
+    expect(afterExtraReveal.cash).toBe(summarized.cash);
+    expect(afterExtraReveal.book).toHaveLength(summarized.book.length);
 
     // Completing summary clears pending.
     const completed = completePendingSummary(afterExtraReveal);

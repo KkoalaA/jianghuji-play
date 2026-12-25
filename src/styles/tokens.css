@@ -37,7 +37,7 @@ body::before {
   position: fixed;
   inset: 0;
   background:
-    linear-gradient(#021516b3, transparent 25%, #061d1e1c 56%, #031619ef 95%),
+    linear-gradient(#02151690, transparent 22%, #061d1e14 54%, #031619db 96%),
     var(--bg-lake) center / cover no-repeat;
   z-index: -1;
   pointer-events: none;

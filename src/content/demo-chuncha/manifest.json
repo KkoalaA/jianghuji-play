@@ -14,7 +14,7 @@
         {
           "id": "art_default",
           "label": "默认立绘",
-          "image": "assets/demo-chuncha/tang.png",
+          "image": "assets/demo-chuncha/tang.webp",
           "alt": "飞花扇唐小满，手执朱红折扇，立于江南水岸",
           "portraitFocus": [54, 15]
         }

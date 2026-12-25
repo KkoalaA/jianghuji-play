@@ -7,7 +7,7 @@ import {
 } from '../../core/collection.ts';
 import type { PendingItem, PendingUnpack, SaveState } from '../../core/types.ts';
 import { assetUrl } from '../assets.ts';
-import { renderCardBack, renderMiniCard } from '../card/mini.ts';
+import { renderCardBack, renderFinishSwatch, renderMiniCard } from '../card/mini.ts';
 import { coinSvg, esc, iconSvg } from '../icons.ts';
 
 export const fmtSilver = (n: number): string => Math.floor(n).toLocaleString('en-US');
@@ -30,10 +30,14 @@ function spreadClass(size: number): string {
   return 'five';
 }
 
-function itemStatusTag(item: PendingItem): string {
-  if (item.isDup) return `+${item.refund ?? 0}两`;
-  if (item.isFirstCharacter) return '初遇';
-  return '新藏';
+function itemIndicator(item: PendingItem): string {
+  if (item.isDup) {
+    return `<span class="loot-coin">+${item.refund ?? 0}两</span>`;
+  }
+  if (item.isFirstCharacter) {
+    return `<span class="loot-new" aria-label="初遇">✦</span>`;
+  }
+  return '';
 }
 
 export function renderPackHome(theme: ThemeManifest, state: SaveState): string {
@@ -141,15 +145,11 @@ export function renderUnpackStage(
   const cardFront =
     current && artDef ? renderMiniCard(artDef, current.finish, charDef?.name ?? '') : '';
 
+  // Keep greeting clean & evocative: no dry "普卡 / 初遇" text labels.
   let greeting = '';
-  if (current && charDef) {
-    const label = `<small>${FINISH_LABELS[current.finish]}${current.isDup ? '<i></i>重逢' : ''}</small>`;
-    if (current.isDup) {
-      const line = charDef.dupLines[current.dupLineIndex ?? 0] ?? '';
-      greeting = `${label}<span class="quote">“${esc(line)}”</span><span class="reward">${coinSvg()}+${current.refund ?? 0} 两</span>`;
-    } else {
-      greeting = `${label}<span class="novelty">${current.isFirstCharacter ? '初遇' : '新入册'}</span>`;
-    }
+  if (current && charDef && current.isDup) {
+    const line = charDef.dupLines[current.dupLineIndex ?? 0] ?? '';
+    greeting = `<span class="quote">“${esc(line)}”</span><span class="reward">${coinSvg()}+${current.refund ?? 0} 两</span>`;
   }
 
   const primaryLabel = atLast ? '摊开看看' : pending.pos > 0 ? '下一张' : '翻开';
@@ -183,13 +183,13 @@ export function renderSpreadGrid(
   const slice = pending.items.slice(start, start + size);
 
   return `<div class="loot ${spreadClass(slice.length)}">${slice
-    .map((item) => {
+    .map((item, idx) => {
       const ch = theme.characters.find((c) => c.id === item.characterId);
       const art = ch?.arts.find((a) => a.id === item.artId) ?? ch?.arts[0];
       if (!ch || !art) return '';
-      return `<button type="button" data-act="read:${esc(theme.id)}:${esc(ch.id)}:${esc(art.id)}:${item.finish}">
+      return `<button type="button" style="--i:${idx}" data-act="read:${esc(theme.id)}:${esc(ch.id)}:${esc(art.id)}:${item.finish}" aria-label="${esc(ch.name)}，${FINISH_LABELS[item.finish]}${item.isDup ? `，重逢 +${item.refund ?? 0} 两` : ''}">
         ${renderMiniCard(art, item.finish, ch.name)}
-        <span class="detail"><span>${FINISH_LABELS[item.finish]}</span><span>${itemStatusTag(item)}</span></span>
+        <span class="detail">${renderFinishSwatch(item.finish)}${itemIndicator(item)}</span>
       </button>`;
     })
     .join('')}</div>`;
@@ -216,7 +216,7 @@ export function renderSummary(
   const refundSum = pending.items.reduce((sum, n) => sum + (n.refund ?? 0), 0);
 
   const tags = [
-    firstCount ? `初遇 ${firstCount} 人` : '',
+    firstCount ? `新结识 ${firstCount} 人` : '',
     otherNew ? `新藏 ${otherNew} 张` : '',
     refundSum ? `重逢 +${refundSum} 两` : '',
   ].filter(Boolean);

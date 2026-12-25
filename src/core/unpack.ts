@@ -194,7 +194,8 @@ export function revealNextCard(
       ...p,
       items: nextItems,
       pos: nextPos,
-      finished: reachedEnd,
+      // Keep finished false on the final card so it stays visible before entering summary.
+      finished: false,
     },
   };
 }
@@ -209,12 +210,15 @@ export function revealAllRemaining(
     return state;
   }
   let next = state.pending.ripped ? state : ripPendingPack(state);
-  while (next.pending && !next.pending.finished) {
+  while (next.pending && next.pending.pos < next.pending.items.length) {
     const beforePos = next.pending.pos;
     next = revealNextCard(next, theme, now, rng);
-    if (next.pending && next.pending.pos === beforePos && !next.pending.finished) {
+    if (next.pending && next.pending.pos === beforePos) {
       break;
     }
+  }
+  if (next.pending && !next.pending.finished) {
+    next = revealNextCard(next, theme, now, rng);
   }
   return next;
 }

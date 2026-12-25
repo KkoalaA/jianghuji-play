@@ -17,6 +17,16 @@ import {
 } from '../core/unpack.ts';
 import { getStorageKey, loadSave, persistSave } from '../storage/save.ts';
 import { assetUrl } from './assets.ts';
+import {
+  isSoundEnabled,
+  playCoin,
+  playFlip,
+  playSpread,
+  playTap,
+  playTear,
+  playUnlock,
+  toggleSound,
+} from './audio.ts';
 import { createCardViewer } from './card/viewer.ts';
 import { attachSwipeController } from './gesture.ts';
 import { coinSvg, ensureSvgDefs, esc, fanSvg, iconSvg } from './icons.ts';
@@ -45,7 +55,7 @@ export function mountApp(root: HTMLElement): void {
   ensureSvgDefs();
   document.documentElement.style.setProperty(
     '--bg-lake',
-    `url("${new URL(assetUrl('assets/common/lake.png'), document.baseURI).href}")`,
+    `url("${new URL(assetUrl('assets/common/lake.webp'), document.baseURI).href}")`,
   );
 
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -232,35 +242,345 @@ export function mountApp(root: HTMLElement): void {
     frames: Keyframe[],
     duration: number,
     delay = 0,
+    easing = 'cubic-bezier(.2,.72,.22,1)',
   ): Animation | undefined => {
     if (!el || isReducedMotion() || typeof el.animate !== 'function') return undefined;
     return el.animate(frames, {
       duration,
       delay,
-      easing: 'cubic-bezier(.2,.72,.22,1)',
+      easing,
       fill: 'backwards',
     });
   };
 
-  const playCardRevealAnimation = (action: 'tear' | 'next' | 'skip'): void => {
-    if (isReducedMotion()) return;
-    if (action === 'skip') return;
-    const turning = screenEl.querySelector('.turning');
-    if (turning) {
-      runMotion(
-        turning,
-        [
-          { transform: 'rotateY(180deg)' },
-          { transform: 'rotateY(92deg) scale(1.04)', offset: 0.45 },
-          { transform: 'rotateY(0deg)' },
-        ],
-        action === 'tear' ? 560 : 480,
-      );
-      locked = true;
-      window.setTimeout(() => {
-        locked = false;
-      }, 360);
+  interface Snapshot {
+    el: Element;
+    r: DOMRect | { left: number; top: number; width: number; height: number };
+    angle: number;
+  }
+
+  const takeSnapshot = (selector: string): Snapshot | null => {
+    if (isReducedMotion()) return null;
+    const el = screenEl.querySelector(selector) as HTMLElement | null;
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const leanStr = el.parentElement?.dataset.lean;
+    const angle = leanStr ? Number(leanStr) : 0;
+    if (angle && el.offsetWidth && el.offsetHeight) {
+      return {
+        el,
+        r: {
+          width: el.offsetWidth,
+          height: el.offsetHeight,
+          left: r.left + (r.width - el.offsetWidth) / 2,
+          top: r.top + (r.height - el.offsetHeight) / 2,
+        },
+        angle,
+      };
     }
+    return { el, r, angle: 0 };
+  };
+
+  const floatOld = (
+    snap: Snapshot,
+    frames: Keyframe[],
+    duration: number,
+    delay = 0,
+  ): void => {
+    const layer = document.createElement('div');
+    layer.className = 'moving';
+    layer.style.cssText = `left:${snap.r.left}px;top:${snap.r.top}px;width:${snap.r.width}px;height:${snap.r.height}px`;
+    layer.append(snap.el);
+    document.body.append(layer);
+    const run = runMotion(layer, frames, duration, delay, 'cubic-bezier(.42,0,.45,1)');
+    if (!run) {
+      layer.remove();
+    } else {
+      run.onfinish = () => layer.remove();
+      run.oncancel = () => layer.remove();
+    }
+  };
+
+  const spawnStardust = (parent: Element | null, amount = 14): void => {
+    if (!parent || isReducedMotion()) return;
+    for (let i = 0; i < amount; i += 1) {
+      const dot = document.createElement('i');
+      const angle = (i * 2 * Math.PI) / amount;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      dot.className = 'fleck';
+      dot.style.left = `${50 + dx * 46}%`;
+      dot.style.top = `${50 + dy * 47}%`;
+      parent.append(dot);
+      const run = runMotion(
+        dot,
+        [
+          { opacity: 0, transform: 'scale(.3)' },
+          { opacity: 1, offset: 0.22 },
+          {
+            opacity: 0,
+            transform: `translate(${dx * 42}px,${dy * 54}px) scale(.65) rotate(95deg)`,
+          },
+        ],
+        680,
+        (i % 4) * 45,
+      );
+      if (run) {
+        run.onfinish = () => dot.remove();
+        run.oncancel = () => dot.remove();
+      } else {
+        dot.remove();
+      }
+    }
+  };
+
+  const playCoinFly = (amount: number, delay: number): void => {
+    if (amount <= 0 || isReducedMotion()) return;
+    const source = screenEl.querySelector('.reward') ?? screenEl.querySelector('.summary > p');
+    const walletBtn = root.querySelector('.money');
+    if (!source || !walletBtn) return;
+
+    // Defer displayed balance bump until the flying coins reach the wallet.
+    balanceEl.textContent = fmtSilver(saveState.cash - amount);
+    window.setTimeout(() => {
+      balanceEl.textContent = fmtSilver(saveState.cash);
+      playCoin(amount >= 15 ? 3 : 2);
+    }, delay + 580);
+
+    const sr = source.getBoundingClientRect();
+    const dr = walletBtn.getBoundingClientRect();
+    const sx = sr.left + sr.width * 0.5;
+    const sy = sr.top + sr.height * 0.5;
+    const dx = dr.left + 22 - sx;
+    const dy = dr.top + dr.height / 2 - sy;
+
+    for (let i = 0; i < 3; i += 1) {
+      const coin = document.createElement('div');
+      coin.className = 'flying';
+      coin.style.left = `${sx - 11}px`;
+      coin.style.top = `${sy - 9}px`;
+      coin.innerHTML = coinSvg();
+      document.body.append(coin);
+      const run = runMotion(
+        coin,
+        [
+          { transform: 'scale(.5)', opacity: 0 },
+          {
+            offset: 0.25,
+            transform: `translate(${dx * 0.3 + 28 + i * 10}px,${dy * 0.14}px) scale(1.08) rotate(18deg)`,
+            opacity: 1,
+          },
+          { offset: 0.88, opacity: 1 },
+          {
+            transform: `translate(${dx}px,${dy}px) scale(.5) rotate(-24deg)`,
+            opacity: 0,
+          },
+        ],
+        650,
+        delay + i * 80,
+        'cubic-bezier(.35,0,.4,1)',
+      );
+      if (run) {
+        run.onfinish = () => coin.remove();
+        run.oncancel = () => coin.remove();
+      } else {
+        coin.remove();
+      }
+    }
+
+    runMotion(
+      walletBtn,
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.12)', boxShadow: '0 0 22px #eacf7f99' },
+        { transform: 'scale(1)' },
+      ],
+      400,
+      delay + 590,
+    );
+  };
+
+  const playUnpackChoreography = (
+    action: 'pay' | 'tear' | 'next' | 'skip',
+    oldSnap: Snapshot | null,
+    dir: -1 | 1,
+    refundDelta: number,
+  ): void => {
+    const p = saveState.pending;
+    if (action === 'pay') {
+      playTap();
+      const sealed = screenEl.querySelector('.sealed');
+      if (!isReducedMotion() && sealed && oldSnap) {
+        const to = sealed.getBoundingClientRect();
+        const scale = oldSnap.r.width / Math.max(1, to.width);
+        const offsetY =
+          oldSnap.r.top + oldSnap.r.height / 2 - (to.top + to.height / 2);
+        runMotion(
+          sealed,
+          [{ transform: `translateY(${offsetY}px) scale(${scale})` }, { transform: 'none' }],
+          460,
+        );
+        runMotion(screenEl.querySelector('.ripline'), [{ opacity: 0 }, { opacity: 1 }], 360, 260);
+      }
+      return;
+    }
+
+    if (!p) return;
+
+    if (action === 'tear') {
+      playTear();
+    }
+
+    if (p.finished) {
+      if (oldSnap && !isReducedMotion()) {
+        floatOld(
+          oldSnap,
+          [
+            { transform: `rotate(${oldSnap.angle}deg)` },
+            { transform: `translate(0,-14%) rotate(${-dir * 12}deg) scale(.8)`, opacity: 0 },
+          ],
+          320,
+        );
+      }
+      playSpread(Math.min(5, p.cardsPerPack));
+      if (refundDelta > 0) {
+        playCoinFly(refundDelta, 240);
+      }
+      return;
+    }
+
+    const revealedItem = p.pos > 0 ? p.items[p.pos - 1] : undefined;
+    if (revealedItem) {
+      window.setTimeout(
+        () => playFlip(revealedItem.finish, Boolean(revealedItem.isFirstCharacter)),
+        action === 'tear' ? 460 : 80,
+      );
+    }
+
+    if (isReducedMotion()) return;
+
+    const hold = action === 'tear' ? 560 : oldSnap ? 170 : 0;
+
+    if (action === 'tear' && oldSnap) {
+      const seam = oldSnap.el.querySelector('.seam');
+      oldSnap.el.querySelector('.ripline')?.remove();
+      if (seam) {
+        floatOld(
+          {
+            el: seam,
+            r: {
+              left: oldSnap.r.left,
+              top: oldSnap.r.top,
+              width: oldSnap.r.width,
+              height: oldSnap.r.height * 0.043,
+            },
+            angle: 0,
+          },
+          [
+            { opacity: 1 },
+            {
+              transform: `translate(${dir * 18}%,-130%) rotate(${dir * 9}deg)`,
+              opacity: 1,
+              offset: 0.5,
+            },
+            {
+              transform: `translate(${dir * 65}%,-520%) rotate(${dir * 34}deg)`,
+              opacity: 0,
+            },
+          ],
+          480,
+        );
+      }
+      floatOld(
+        oldSnap,
+        [
+          { transform: 'none' },
+          { transform: `translateY(5%) rotate(${dir * 2}deg)`, offset: 0.3 },
+          { transform: `translateY(100%) rotate(${dir * 8}deg)`, opacity: 0 },
+        ],
+        640,
+        80,
+      );
+    } else if (oldSnap) {
+      const targetX = -dir * 95;
+      floatOld(
+        oldSnap,
+        [
+          { transform: `rotate(${oldSnap.angle}deg)` },
+          {
+            transform: `translate(${targetX * 0.4}%,-7%) rotate(${-dir * 9}deg)`,
+            opacity: 0.9,
+            offset: 0.55,
+          },
+          {
+            transform: `translate(${targetX}%,-22%) rotate(${-dir * 17}deg) scale(.78)`,
+            opacity: 0,
+          },
+        ],
+        360,
+      );
+    }
+
+    const card = screenEl.querySelector('.single') as HTMLElement | null;
+    const turning = screenEl.querySelector('.turning');
+    if (card && action === 'tear') {
+      const scale = oldSnap ? (oldSnap.r.width / Math.max(1, card.offsetWidth)) * 0.94 : 0.8;
+      runMotion(
+        card,
+        [
+          { transform: `translateY(7%) scale(${scale})`, opacity: 0 },
+          { transform: `translateY(3%) scale(${scale})`, opacity: 1, offset: 0.22 },
+          { transform: 'translateY(-5%) scale(.98)', offset: 0.7 },
+          { transform: 'none' },
+        ],
+        680,
+      );
+    } else if (card && oldSnap) {
+      runMotion(
+        card,
+        [{ transform: 'translate(3%,1%) scale(.97) rotate(3deg)' }, { transform: 'none' }],
+        380,
+      );
+    }
+
+    runMotion(
+      turning,
+      [
+        { transform: 'rotateY(180deg)' },
+        { transform: 'rotateY(92deg) scale(1.05)', offset: 0.43 },
+        { transform: 'rotateY(-6deg) scale(1.01)', offset: 0.82 },
+        { transform: 'rotateY(0deg)' },
+      ],
+      600,
+      hold,
+      'cubic-bezier(.25,.62,.3,1)',
+    );
+
+    const greeting = screenEl.querySelector('.greeting');
+    if (greeting && greeting.childElementCount > 0) {
+      runMotion(
+        greeting,
+        [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+        320,
+        hold + 340,
+      );
+    }
+
+    if (revealedItem && !revealedItem.isDup && revealedItem.finish !== 'paper') {
+      window.setTimeout(() => {
+        if (card?.isConnected) {
+          spawnStardust(card, revealedItem.finish === 'gold' ? 18 : 13);
+        }
+      }, hold + 360);
+    }
+    if (refundDelta > 0) {
+      playCoinFly(refundDelta, hold + 480);
+    }
+
+    locked = true;
+    window.setTimeout(() => {
+      locked = false;
+    }, Math.min(720, hold + 400));
   };
 
   const render = (write = true): void => {
@@ -337,6 +657,10 @@ export function mountApp(root: HTMLElement): void {
   const cyclePack = (step: number): void => {
     const theme = getActiveTheme();
     if (!theme || theme.packs.length < 2) return;
+    const nextWing = screenEl.querySelector<HTMLElement>(step > 0 ? '.east' : '.west');
+    const offsetX = nextWing
+      ? nextWing.getBoundingClientRect().left + nextWing.offsetWidth * 0.42 - window.innerWidth / 2
+      : step * 100;
     const curId = saveState.chosenPackByTheme[theme.id];
     const idx = Math.max(
       0,
@@ -347,11 +671,25 @@ export function mountApp(root: HTMLElement): void {
       ...saveState,
       chosenPackByTheme: { ...saveState.chosenPackByTheme, [theme.id]: nextPack.id },
     };
+    playTap();
     render();
     runMotion(
       screenEl.querySelector('.mainpack'),
-      [{ opacity: 0.72, transform: `translateX(${step * 24}px) scale(.96)` }, { opacity: 1, transform: 'none' }],
-      260,
+      [
+        {
+          transform: `translateX(${offsetX}px) rotate(${step * 10}deg) scale(.81)`,
+          filter: 'brightness(.68)',
+        },
+        { transform: 'none', filter: 'brightness(1)' },
+      ],
+      420,
+    );
+    const incomingWing = screenEl.querySelector(step > 0 ? '.east' : '.west');
+    runMotion(incomingWing, [{ opacity: 0 }, { opacity: 1 }], 380);
+    runMotion(
+      screenEl.querySelector('.showcase .orn'),
+      [{ opacity: 0, transform: `translateX(${step * 18}px)` }, { opacity: 1, transform: 'none' }],
+      300,
     );
   };
 
@@ -365,8 +703,10 @@ export function mountApp(root: HTMLElement): void {
     if (!theme) return;
     const area = screenEl.querySelector('.spread-area');
     const pagerEl = screenEl.querySelector('.spread-pager');
+    playTap();
     if (area) {
       area.innerHTML = renderSpreadGrid(theme, p, resultPage);
+      area.firstElementChild?.classList.add('paging');
       runMotion(area, [{ opacity: 0.25, transform: `translateX(${step * 8}%)` }, { opacity: 1, transform: 'none' }], 220);
     }
     if (pagerEl) {
@@ -421,7 +761,7 @@ export function mountApp(root: HTMLElement): void {
     viewer.open({ themeId, characterId, artId, finish, demoCompare });
   };
 
-  const handleAction = (action: string): void => {
+  const handleAction = (action: string, dir: -1 | 1 = 1): void => {
     if (locked || syncFromStorage()) return;
     const parts = action.split(':');
     const what = parts[0];
@@ -442,11 +782,13 @@ export function mountApp(root: HTMLElement): void {
           space === 'demo'
             ? '<button type="button" data-act="sample">唐小满 · 三种工艺对照</button>'
             : '';
+        const soundLabel = isSoundEnabled() ? '音效：开启' : '音效：静音';
         openModal(
           '江湖小记',
           `<div class="options">
             ${updateBtn}
             ${sampleBtn}
+            <button type="button" data-act="sound" id="sound-toggle">${soundLabel}</button>
             <button type="button" data-act="bank">钱袋</button>
             <button type="button" data-act="rules">开包规则</button>
             <button type="button" data-act="space:${space === 'demo' ? 'main' : 'demo'}">切换至${space === 'demo' ? '正式书卷' : '试玩 · 春茶渡'}</button>
@@ -454,6 +796,13 @@ export function mountApp(root: HTMLElement): void {
           </div>
           <small>当前空间：${space === 'demo' ? '试玩' : '正式'} · 进度仅保存在本机浏览器</small>`,
         );
+        return;
+      }
+      case 'sound': {
+        const enabled = toggleSound();
+        const btn = modal.querySelector('#sound-toggle');
+        if (btn) btn.textContent = enabled ? '音效：开启' : '音效：静音';
+        if (enabled) playTap();
         return;
       }
       case 'update-app':
@@ -566,6 +915,7 @@ export function mountApp(root: HTMLElement): void {
         const theme = getActiveTheme();
         if (!theme) return;
         const packId = saveState.chosenPackByTheme[theme.id] ?? theme.packs[0]?.id;
+        const oldPackSnap = takeSnapshot('.mainpack');
         try {
           saveState = orderPacks(
             saveState,
@@ -587,6 +937,7 @@ export function mountApp(root: HTMLElement): void {
             }
           }
           render(false);
+          playUnpackChoreography('pay', oldPackSnap, 1, 0);
         } catch (err) {
           showToast(err instanceof Error ? err.message : '购买失败');
         }
@@ -600,8 +951,14 @@ export function mountApp(root: HTMLElement): void {
         if (what === 'tear' && p.ripped) return;
         const theme = getThemeById(p.themeId) ?? getActiveTheme();
         if (!theme) return;
+        const oldSnap = takeSnapshot(!p.ripped ? '.sealed' : p.pos > 0 ? '.turning .mini' : '.no-card');
         const now = Date.now();
         saveState = collectOfflineIncome(saveState, themes, now);
+        const cashBefore = saveState.cash;
+        const relsBefore = themes.reduce(
+          (acc, t) => acc + t.relations.filter((r) => isRelationUnlocked(saveState, r)).length,
+          0,
+        );
         if (what === 'tear') {
           saveState = ripPendingPack(saveState);
           saveState = revealNextCard(saveState, theme, now, Math.random);
@@ -613,9 +970,17 @@ export function mountApp(root: HTMLElement): void {
           saveState = revealNextCard(saveState, theme, now, Math.random);
           if (saveState.pending?.finished) resultPage = 0;
         }
+        const refundDelta = Math.max(0, Math.round(saveState.cash - cashBefore));
+        const relsAfter = themes.reduce(
+          (acc, t) => acc + t.relations.filter((r) => isRelationUnlocked(saveState, r)).length,
+          0,
+        );
         safePersist();
         render(false);
-        playCardRevealAnimation(what);
+        playUnpackChoreography(what, oldSnap, dir, refundDelta);
+        if (relsAfter > relsBefore) {
+          window.setTimeout(() => playUnlock(), 520);
+        }
         return;
       }
       case 'page':
@@ -706,6 +1071,7 @@ export function mountApp(root: HTMLElement): void {
     if (turning) {
       turning.style.removeProperty('translate');
       turning.style.removeProperty('rotate');
+      if (turning.parentElement) delete turning.parentElement.dataset.lean;
     }
     const sealed = screenEl.querySelector<HTMLElement>('.sealed');
     if (sealed) {
@@ -727,6 +1093,7 @@ export function mountApp(root: HTMLElement): void {
         const ratio = Math.max(-1, Math.min(1, dx / Math.max(1, turning.offsetWidth)));
         turning.style.translate = `${ratio * 42}% ${-Math.abs(ratio) * 3}%`;
         turning.style.rotate = `${ratio * 9}deg`;
+        if (turning.parentElement) turning.parentElement.dataset.lean = String(ratio * 9);
         return;
       }
       const sealed = screenEl.querySelector<HTMLElement>('.sealed');
@@ -739,20 +1106,45 @@ export function mountApp(root: HTMLElement): void {
     },
     onReset: resetVisualDrag,
     onSwipe: (dir) => {
-      resetVisualDrag();
       if (tabIndex === 0) {
-        if (saveState.pending?.finished) changeSpreadPage(dir);
-        else if (saveState.pending) handleAction(saveState.pending.ripped ? 'next' : 'tear');
-        else cyclePack(dir);
+        if (saveState.pending?.finished) {
+          resetVisualDrag();
+          changeSpreadPage(dir);
+        } else if (saveState.pending) {
+          handleAction(saveState.pending.ripped ? 'next' : 'tear', dir);
+        } else {
+          resetVisualDrag();
+          cyclePack(dir);
+        }
       } else if (tabIndex === 1) {
+        resetVisualDrag();
         shiftAlbumPage(dir);
       } else if (tabIndex === 2) {
+        resetVisualDrag();
         moveRelation(dir);
       } else if (tabIndex === 3) {
+        resetVisualDrag();
         handleAction(`scene:${dir}`);
       }
     },
   });
+
+  root.addEventListener(
+    'error',
+    (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLImageElement)) return;
+      if (target.dataset.retried === '1') return;
+      target.dataset.retried = '1';
+      const src = target.getAttribute('src');
+      if (!src) return;
+      window.setTimeout(() => {
+        if (!target.isConnected) return;
+        target.src = `${src}${src.includes('?') ? '&' : '?'}r=1`;
+      }, 1500);
+    },
+    true,
+  );
 
   root.addEventListener('click', (e) => {
     const btn = (e.target as Element).closest<HTMLElement>('[data-act]');

@@ -1,4 +1,4 @@
-import { FINISHES, FINISH_LABELS } from '../../content/types.ts';
+import { FINISHES } from '../../content/types.ts';
 import type { ThemeManifest } from '../../content/types.ts';
 import {
   countMetCharacters,
@@ -6,7 +6,7 @@ import {
   getOwnedForCharacter,
 } from '../../core/collection.ts';
 import type { SaveState } from '../../core/types.ts';
-import { renderCardBack, renderMiniCard } from '../card/mini.ts';
+import { renderCardBack, renderFinishSwatch, renderMiniCard } from '../card/mini.ts';
 import { esc, iconSvg } from '../icons.ts';
 
 export function renderThemeTabs(
@@ -51,17 +51,14 @@ export function renderAlbumView(
     );
     const hasMultiArts = new Set(owned.map((c) => c.artId)).size >= 2;
     const editionsHtml = finishesForDisplayedArt
-      .map(
-        (f) =>
-          `<span class="${f === displayed.finish ? 'featured' : ''}">${FINISH_LABELS[f]}</span>`,
-      )
+      .map((f) => renderFinishSwatch(f, f === displayed.finish))
       .join('');
 
     cardMarkup = `<button type="button" class="album-card-btn" data-act="read:${esc(theme.id)}:${esc(character.id)}:${esc(displayed.artId)}:${displayed.finish}" aria-label="${esc(character.name)}，点击赏鉴">
       ${renderMiniCard(art, displayed.finish, character.name)}
       <div class="album-meta">
         <span class="album-name">${esc(character.name)}<small>${esc(character.title)}</small></span>
-        <span class="editions">${hasMultiArts ? `<span>${esc(art.label)}</span>` : ''}${editionsHtml}</span>
+        <span class="editions">${hasMultiArts ? `<span class="art-chip">${esc(art.label)}</span>` : ''}${editionsHtml}</span>
       </div>
     </button>`;
   } else {
@@ -69,7 +66,6 @@ export function renderAlbumView(
       ${renderCardBack()}
       <div class="album-meta">
         <span class="album-name">待相逢</span>
-        <span class="editions"><span>开包偶遇后收录</span></span>
       </div>
     </div>`;
   }

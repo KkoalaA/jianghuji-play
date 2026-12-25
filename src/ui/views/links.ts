@@ -84,7 +84,7 @@ export function renderLinksView(
         const charA = charById.get(idA)!;
         const charB = charById.get(idB)!;
         const navArrows = unlocked.length > 1;
-        return `<div class="story" aria-live="polite">
+        return `<div class="story" aria-live="polite"><div class="words">
           <div class="storyheading">
             ${navArrows ? `<button type="button" data-act="move:-1" class="switch" aria-label="上一段">${iconSvg('left')}</button>` : ''}
             <h2 class="orn">${esc(activeRel.encounterTitle)}</h2>
@@ -98,7 +98,7 @@ export function renderLinksView(
             <button type="button" data-act="read:${esc(theme.id)}:${esc(charB.id)}">${esc(charB.name)}${iconSvg('right')}</button>
             <p>${esc(activeRel.lines[1])}</p>
           </div>
-        </div>`;
+        </div></div>`;
       })()
     : `<div class="story" aria-live="polite">
         <p>相识的两人都入册，就能听他们叙旧。</p>
@@ -137,6 +137,8 @@ export function renderLinksView(
   const cx = 180;
   const cy = 187;
   const radius = 140;
+  const nodeIndex = new Map<string, number>();
+  const nodeAngle = new Map<string, number>();
   const nodePos = new Map<string, [number, number]>();
   const nodeCoords = ordered.map((ch, i) => {
     const theta = (i * 2 * Math.PI) / n - Math.PI / 2;
@@ -144,6 +146,8 @@ export function renderLinksView(
       cx + Math.cos(theta) * radius,
       cy + Math.sin(theta) * radius,
     ];
+    nodeIndex.set(ch.id, i);
+    nodeAngle.set(ch.id, theta);
     nodePos.set(ch.id, pt);
     return { ch, pt };
   });
@@ -157,12 +161,36 @@ export function renderLinksView(
     const [a, b] = rel.members;
     const p1 = nodePos.get(a);
     const p2 = nodePos.get(b);
-    if (!p1 || !p2) continue;
+    const i1 = nodeIndex.get(a);
+    const i2 = nodeIndex.get(b);
+    if (!p1 || !p2 || i1 === undefined || i2 === undefined) continue;
+
     const open = isRelationUnlocked(state, rel);
     const isLit = rel.id === activeRel?.id;
-    wires += `<path d="M${p1[0].toFixed(1)},${p1[1].toFixed(1)} L${p2[0].toFixed(1)},${p2[1].toFixed(1)}" class="${open ? (isLit ? 'woven lit' : 'woven') : ''}"/>`;
+    const stepDiff = (i2 - i1 + n) % n;
+    const isAdjacent = n >= 3 && (stepDiff === 1 || stepDiff === n - 1);
+
+    let d: string;
+    let mid: [number, number];
+    if (isAdjacent) {
+      const startPt = stepDiff === 1 ? p1 : p2;
+      const endPt = stepDiff === 1 ? p2 : p1;
+      const baseAngle = nodeAngle.get(stepDiff === 1 ? a : b)!;
+      const midAngle = baseAngle + Math.PI / n;
+      d = `M${startPt[0].toFixed(1)},${startPt[1].toFixed(1)} A${radius} ${radius} 0 0 1 ${endPt[0].toFixed(1)},${endPt[1].toFixed(1)}`;
+      mid = [cx + Math.cos(midAngle) * radius, cy + Math.sin(midAngle) * radius];
+    } else {
+      // Soft curved chord for non-adjacent edges or 2-node themes.
+      const mx = (p1[0] + p2[0]) / 2;
+      const my = (p1[1] + p2[1]) / 2;
+      const qx = mx * 0.65 + cx * 0.35;
+      const qy = my * 0.65 + cy * 0.35;
+      d = `M${p1[0].toFixed(1)},${p1[1].toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+      mid = [0.25 * p1[0] + 0.5 * qx + 0.25 * p2[0], 0.25 * p1[1] + 0.5 * qy + 0.25 * p2[1]];
+    }
+
+    wires += `<path d="${d}" class="${open ? (isLit ? 'woven lit' : 'woven') : ''}"/>`;
     if (open) {
-      const mid: [number, number] = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
       knots += `<button type="button" class="knot" data-act="bond:${esc(rel.id)}" style="${toStyle(mid)}" aria-pressed="${String(isLit)}" aria-label="${esc(rel.label)}"><i></i></button>`;
     }
   }

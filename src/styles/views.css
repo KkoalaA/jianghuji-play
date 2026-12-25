@@ -264,6 +264,33 @@
   right: -4px;
 }
 
+.sealed .ripline::before {
+  animation: thread 2.6s ease-in-out infinite;
+}
+
+@keyframes thread {
+  0%, 15% {
+    left: 0;
+  }
+  65%, 100% {
+    left: 96%;
+  }
+}
+
+.turning :is(.film, .gleam),
+.album-card-btn .mini :is(.film, .gleam) {
+  animation: glint 3.2s ease infinite alternate;
+}
+
+@keyframes glint {
+  from {
+    background-position: 0% center;
+  }
+  to {
+    background-position: 100% center;
+  }
+}
+
 .unpack {
   padding-top: 4px;
 }
@@ -506,19 +533,50 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 5px;
   font-size: clamp(11px, 2.8cqw, 13px);
   line-height: 1.1;
   color: #f4dfbc;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.loot .detail > span + span::before {
-  content: "·";
-  margin-right: 2px;
-  color: #b8a177;
+.loot .detail .finish-swatch {
+  width: 12px;
+  height: 15px;
+}
+
+.loot-coin {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffe09a;
+  font-variant-numeric: tabular-nums;
+}
+
+.loot-new {
+  font-size: 13px;
+  color: #ffe294;
+  text-shadow: 0 0 6px #ffcf66aa;
+  line-height: 1;
+}
+
+.loot button {
+  animation: spreadIn 0.5s calc(var(--i, 0) * 45ms) cubic-bezier(0.18, 0.74, 0.32, 1) backwards;
+}
+
+.loot.paging button {
+  animation: none;
+}
+
+@keyframes spreadIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-3deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .loot.one {
@@ -725,17 +783,20 @@
 
 .editions {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
+  min-height: 24px;
   font-size: 12px;
   color: #aabcb4;
 }
 
-.editions .featured {
-  color: #ffdb9e;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.editions .art-chip {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid #d6ba7f55;
+  color: #e4ddca;
+  font-size: 11px;
 }
 
 .album-controls {
@@ -853,17 +914,17 @@
 }
 
 .orbit-slot {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   width: 100%;
   min-height: 0;
   display: grid;
   place-items: center;
-  container: slot / size;
+  margin-top: auto;
 }
 
 .orbit {
   position: relative;
-  width: min(92%, 94cqh, 420px);
+  width: min(92%, 44dvh, 410px);
   aspect-ratio: 360 / 374;
   container-type: inline-size;
   background: radial-gradient(ellipse, #031f21c9 0%, #0820228a 51%, transparent 70%);
@@ -900,7 +961,18 @@
 .threads .lit {
   stroke: #ffe198;
   stroke-width: 2.6;
+  stroke-dasharray: 220;
   filter: drop-shadow(0 0 4px #ffd467);
+  animation: weave 0.65s ease-out both;
+}
+
+@keyframes weave {
+  from {
+    stroke-dashoffset: 220;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .node,
@@ -1038,6 +1110,23 @@
   flex: 0 0 auto;
   width: min(100%, 490px);
   text-align: center;
+  margin-bottom: auto;
+  padding-top: 8px;
+}
+
+.words {
+  animation: tale 0.38s ease both;
+}
+
+@keyframes tale {
+  from {
+    opacity: 0.1;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .storyheading {
@@ -1151,24 +1240,26 @@
 }
 
 .landscapes .row {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-height: 0;
   width: min(100%, 600px);
+  margin: auto 0;
   border: 1px solid #cdb77a54;
   background: #062122d9;
-  padding: clamp(8px, 2cqh, 16px);
-  border-radius: 10px;
+  padding: clamp(10px, 2.2cqh, 18px);
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(6px, 1.4cqh, 12px);
+  gap: clamp(8px, 1.6cqh, 14px);
   color: #ffdf9a;
 }
 
 .landscapes .paper {
   container-type: size;
-  flex: 1 1 0;
-  min-height: 56px;
+  flex: 0 1 auto;
+  height: min(50vw, 34dvh, 300px);
+  min-height: 80px;
   display: grid;
   place-items: center;
 }

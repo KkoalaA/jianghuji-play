@@ -9,11 +9,11 @@ import {
 describe('PWA cache policy', () => {
   it('normalizes relative asset paths for subpath-safe precaching', () => {
     expect(normalizePrecachePath('index.html')).toBe('./index.html');
-    expect(normalizePrecachePath('./assets/demo-chuncha/tang.png')).toBe(
-      './assets/demo-chuncha/tang.png',
+    expect(normalizePrecachePath('./assets/demo-chuncha/tang.webp')).toBe(
+      './assets/demo-chuncha/tang.webp',
     );
-    expect(normalizePrecachePath('assets\\common\\lake.png')).toBe(
-      './assets/common/lake.png',
+    expect(normalizePrecachePath('assets\\common\\lake.webp')).toBe(
+      './assets/common/lake.webp',
     );
     expect(normalizePrecachePath('/')).toBe('./');
   });
@@ -31,7 +31,7 @@ describe('PWA cache policy', () => {
     const sw = buildServiceWorkerSource(
       `${CACHE_PREFIX}abc1234567`,
       ['./', './index.html', './assets/app.js'],
-      ['./assets/common/lake.png', './assets/demo-chuncha/river.webp'],
+      ['./assets/common/lake.webp', './assets/demo-chuncha/river.webp'],
     );
     expect(sw).toContain('jh-cache-abc1234567');
     expect(sw).toContain('CORE_URLS');
@@ -39,7 +39,7 @@ describe('PWA cache policy', () => {
     expect(sw).toContain('cache.addAll(CORE_URLS)');
     expect(sw).toContain('warmMediaSequentially');
     expect(sw).toContain('"./index.html"');
-    expect(sw).toContain('"./assets/common/lake.png"');
+    expect(sw).toContain('"./assets/common/lake.webp"');
     expect(sw).toContain('ignoreSearch: true');
     expect(sw).toContain('SKIP_WAITING');
     expect(sw).not.toContain('localStorage');

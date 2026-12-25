@@ -678,6 +678,71 @@ main#viewer {
   color: #ffdc8d;
 }
 
+/* Finish swatch icon (replaces verbose text labels in unpack & album views) */
+.finish-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 18px;
+  border-radius: 3px;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px #0007;
+}
+
+.finish-swatch i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  position: relative;
+}
+
+.finish-swatch i::after {
+  content: "";
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 1.5px;
+  border: 1px solid #6b533666;
+}
+
+.finish-swatch.paper i {
+  background: linear-gradient(135deg, #fff8df, #c7b08b);
+  box-shadow: 0 0 0 1px #755e3c99, inset 0 0 0 1px #fff8df88;
+}
+
+.finish-swatch.silver i {
+  background: linear-gradient(125deg, #d79eff, #a4eaff 26%, #fff 38%, #b3adff 52%, #ffd1f1 68%, #c6ffde 85%, #8fa8fd);
+  box-shadow: 0 0 0 1px #6a7d96cc, inset 0 0 0 1px #ffffff99;
+}
+
+.finish-swatch.gold i {
+  background: linear-gradient(135deg, #f3b632, #fff7b6 32%, #e9a221 56%, #a95a0e 70%, #fbdd6c 90%);
+  box-shadow: 0 0 0 1px #9c5b14cc, inset 0 0 0 1px #fff6c6aa;
+}
+
+.finish-swatch.featured {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 1.5px #fff3d2, 0 0 8px #ffd980aa, 0 2px 5px #0008;
+}
+
+.finish-swatch.featured::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffda87;
+}
+
+body.multi #finishes {
+  display: none;
+}
+
 body.reading-mode #art-variants,
 body.reading-mode #finishes,
 body.reading-mode #pin,
