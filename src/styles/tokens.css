@@ -1,0 +1,103 @@
+:root {
+  color-scheme: dark;
+  --bg: #082223;
+  --cream: #fff0ce;
+  --gold: #efcc86;
+  --ink: #282823;
+  --muted: #c4d4c4;
+  --ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --pad: clamp(12px, 3.8vw, 44px);
+  --touch: 44px;
+  --bg-lake: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--cream);
+  font: 16px/1.5 var(--ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(#021516b3, transparent 25%, #061d1e1c 56%, #031619ef 95%),
+    var(--bg-lake) center / cover no-repeat;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@media (max-width: 620px) {
+  body::before {
+    background-position: 23% 50%;
+  }
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.22s, color 0.22s, box-shadow 0.22s, opacity 0.2s;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+.target:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+button:active:not(:disabled) {
+  filter: brightness(1.16);
+}
+
+button:disabled {
+  cursor: default;
+}
+
+svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #game *,
+  #game *::before,
+  #game *::after,
+  #viewer *,
+  #viewer *::before,
+  #viewer *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
