@@ -73,7 +73,6 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
     <header>
       <button type="button" id="leave">‹ 返回</button>
       <h1 id="viewer-brand">${fanSvg()}江湖集</h1>
-      <div id="turns"></div>
       <button type="button" id="compareBtn" aria-pressed="false">
         <svg aria-hidden="true"><use href="#compare"/></svg>
         <span>三卡对照</span>
@@ -81,6 +80,7 @@ export function createCardViewer(callbacks: CardViewerCallbacks): CardViewer {
     </header>
     <section id="stage"></section>
     <footer>
+      <div id="turns"></div>
       <div id="art-variants" role="group" aria-label="切换立绘版本" hidden></div>
       <div id="finishes" role="group" aria-label="选择卡片工艺">
         ${FINISHES.map(

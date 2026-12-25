@@ -45,10 +45,16 @@ function jianghuPwaPlugin(): Plugin {
         hash.update(fs.readFileSync(path.join(absOut, rel)));
       }
       const cacheName = `${CACHE_PREFIX}${hash.digest('hex').slice(0, 10)}`;
-      const precacheUrls = Array.from(
-        new Set(['./', ...files.map((rel) => normalizePrecachePath(rel))]),
+      const isMediaFile = (rel: string): boolean => /\.(png|jpe?g|webp|gif|avif)$/i.test(rel) && !rel.startsWith('icons/');
+      const coreFiles = files.filter((rel) => !isMediaFile(rel));
+      const mediaFiles = files.filter((rel) => isMediaFile(rel));
+      const coreUrls = Array.from(
+        new Set(['./', ...coreFiles.map((rel) => normalizePrecachePath(rel))]),
       );
-      const swSource = buildServiceWorkerSource(cacheName, precacheUrls);
+      const mediaUrls = Array.from(
+        new Set(mediaFiles.map((rel) => normalizePrecachePath(rel))),
+      );
+      const swSource = buildServiceWorkerSource(cacheName, coreUrls, mediaUrls);
       fs.writeFileSync(path.join(absOut, 'sw.js'), swSource, 'utf8');
     },
   };

@@ -16,18 +16,37 @@ export function getOutdatedCacheNames(
 
 export function buildServiceWorkerSource(
   cacheName: string,
-  precacheUrls: readonly string[],
+  coreUrls: readonly string[],
+  mediaUrls: readonly string[] = [],
 ): string {
-  const urlsJson = JSON.stringify(precacheUrls, null, 2);
+  const coreJson = JSON.stringify(coreUrls, null, 2);
+  const mediaJson = JSON.stringify(mediaUrls, null, 2);
   return `'use strict';
 const CACHE_PREFIX = ${JSON.stringify(CACHE_PREFIX)};
 const CACHE_NAME = ${JSON.stringify(cacheName)};
-const PRECACHE_URLS = ${urlsJson};
+const CORE_URLS = ${coreJson};
+const MEDIA_URLS = ${mediaJson};
+
+async function warmMediaSequentially() {
+  const cache = await caches.open(CACHE_NAME);
+  for (const url of MEDIA_URLS) {
+    try {
+      const existing = await cache.match(url, { ignoreSearch: true });
+      if (existing) continue;
+      const response = await fetch(url);
+      if (response && response.ok) {
+        await cache.put(url, response.clone());
+      }
+    } catch {
+      // Ignore individual weak-network failures; images will be cached on demand.
+    }
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(PRECACHE_URLS);
+      await cache.addAll(CORE_URLS);
       if (!self.registration.active) {
         await self.skipWaiting();
       }
@@ -44,6 +63,8 @@ self.addEventListener('activate', (event) => {
           .map((name) => caches.delete(name)),
       );
       await self.clients.claim();
+      // Warm heavy images sequentially in background without blocking install or first paint.
+      warmMediaSequentially().catch(() => {});
     }),
   );
 });

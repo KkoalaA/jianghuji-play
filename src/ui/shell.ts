@@ -45,7 +45,7 @@ export function mountApp(root: HTMLElement): void {
   ensureSvgDefs();
   document.documentElement.style.setProperty(
     '--bg-lake',
-    `url("${assetUrl('assets/common/lake.png')}")`,
+    `url("${new URL(assetUrl('assets/common/lake.png'), document.baseURI).href}")`,
   );
 
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');

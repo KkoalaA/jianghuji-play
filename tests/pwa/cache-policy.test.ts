@@ -27,13 +27,17 @@ describe('PWA cache policy', () => {
     expect(outdated).toEqual([`${CACHE_PREFIX}old0000001`]);
   });
 
-  it('generates a self-contained service worker with offline fallback and update handshake', () => {
-    const sw = buildServiceWorkerSource(`${CACHE_PREFIX}abc1234567`, [
-      './',
-      './index.html',
-      './assets/common/lake.png',
-    ]);
+  it('generates a tiered service worker with fast core install and sequential media warmup', () => {
+    const sw = buildServiceWorkerSource(
+      `${CACHE_PREFIX}abc1234567`,
+      ['./', './index.html', './assets/app.js'],
+      ['./assets/common/lake.png', './assets/demo-chuncha/river.webp'],
+    );
     expect(sw).toContain('jh-cache-abc1234567');
+    expect(sw).toContain('CORE_URLS');
+    expect(sw).toContain('MEDIA_URLS');
+    expect(sw).toContain('cache.addAll(CORE_URLS)');
+    expect(sw).toContain('warmMediaSequentially');
     expect(sw).toContain('"./index.html"');
     expect(sw).toContain('"./assets/common/lake.png"');
     expect(sw).toContain('ignoreSearch: true');
