@@ -1,0 +1,66 @@
+name: Deploy Demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard against source or official-content leak
+        run: |
+          set -euo pipefail
+          allowed_root=".github .nojekyll README.md assets icons index.html manifest.webmanifest sw.js"
+          for entry in .* *; do
+            case "$entry" in
+              .|..|.git) continue ;;
+            esac
+            if ! printf ' %s ' "$allowed_root" | grep -Fq " $entry "; then
+              echo "LEAK_GUARD: unexpected root entry: $entry" >&2
+              exit 1
+            fi
+          done
+          if find . -path './.git' -prune -o -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.map' \) -print | grep -q .; then
+            echo "LEAK_GUARD: forbidden source or sourcemap file detected." >&2
+            exit 1
+          fi
+          for entry in assets/*; do
+            name="$(basename "$entry")"
+            if [ -d "$entry" ]; then
+              case "$name" in
+                common|demo-*) ;;
+                *) echo "LEAK_GUARD: forbidden assets subdirectory: $name" >&2; exit 1 ;;
+              esac
+            elif [ -f "$entry" ]; then
+              if ! printf '%s\n' "$name" | grep -Eq '^index-[A-Za-z0-9_-]+\.(js|css)$'; then
+                echo "LEAK_GUARD: unexpected assets file: $name" >&2
+                exit 1
+              fi
+            fi
+          done
+      - uses: actions/configure-pages@v5
+      - name: Stage static site
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -a index.html manifest.webmanifest sw.js .nojekyll assets icons _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
